@@ -50,7 +50,9 @@ test("Pages Stats: one row per page with its period totals, chart by day and hou
   await expect(page.locator(".step-nav")).toContainText("Pages Stats");
 
   // One row for the page (a stored row per day would repeat it), with the total.
-  const rowOf = (id: number) => page.locator("tbody tr").filter({ has: page.locator("td:nth-child(2)", { hasText: new RegExp(`^${id}$`) }) });
+  // Scoped to the stats table: the period picker's hidden calendars are tables
+  // too, and a month starting on a Tuesday puts « 1 » in their 2nd cell.
+  const rowOf = (id: number) => page.locator(".table > table > tbody > tr").filter({ has: page.locator("td:nth-child(2)", { hasText: new RegExp(`^${id}$`) }) });
   const row = rowOf(target!.id);
   await expect(row).toHaveCount(1);
   // Other specs may visit pages meanwhile: at least our 3 views, and the list agrees with the CSV.

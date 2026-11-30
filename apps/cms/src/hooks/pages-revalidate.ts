@@ -10,7 +10,9 @@ const idOf = (v: unknown): string | undefined =>
  * page's *published* state or *published* content changes. Draft-only saves
  * emit nothing.
  */
-export const pageRevalidate: CollectionAfterChangeHook = ({ doc, previousDoc }) => {
+export const pageRevalidate: CollectionAfterChangeHook = ({ doc, previousDoc, context }) => {
+  // 024-blog — « Publish all imported » revalidates once for the whole batch.
+  if (context?.skipRevalidate) return doc;
   const wasPublished = previousDoc?.status === "published";
   const isPublished = doc?.status === "published";
   if (!wasPublished && !isPublished) return doc; // draft ↔ draft

@@ -113,3 +113,157 @@ img {
   outline: 2px solid #1a1a1a;
   outline-offset: 2px;
 }
+
+/* 024-blog — the blog's built-in frame (iteration 1 has no editor-made
+   layout). Plain, readable from 360px; the text font is the domain's first
+   font (set on .tf-blog), else the system stack. A domain's « Blog CSS »
+   comes after these rules and overrides them (docs/blog.md). */
+.tf-blog {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+  line-height: 1.6;
+}
+.tf-blog a {
+  color: #1d4ed8;
+}
+.tf-blog-header {
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+.tf-blog-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+.tf-blog-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.tf-blog-logo img {
+  display: block;
+  max-height: 8rem;
+  width: auto;
+}
+.tf-blog-tagline {
+  margin: 0.25rem 0 0;
+  color: #525252;
+}
+.tf-blog-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+.tf-blog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tf-blog-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+.tf-blog-item h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.tf-blog-meta {
+  margin: 0.25rem 0;
+  color: #525252;
+  font-size: 0.9rem;
+}
+.tf-blog-thumb img {
+  display: block;
+  margin: 0.5rem 0;
+  max-height: 20rem;
+  width: auto;
+}
+.tf-blog-article h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.9rem;
+  line-height: 1.25;
+}
+.tf-blog-body img,
+.tf-blog-featured img {
+  display: block;
+  margin: 1rem 0;
+}
+.tf-blog-body figure {
+  margin: 1rem 0;
+}
+.trefle-embed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 1rem;
+  background: #f5f5f5;
+  border-radius: 6px;
+}
+.trefle-embed-play {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 4px;
+  background: #171717;
+  color: #fff;
+  cursor: pointer;
+}
+.trefle-embed-play:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 2px;
+}
+.trefle-embed-frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+.trefle-embed-audio {
+  aspect-ratio: auto;
+  height: 166px;
+}
+.trefle-audio audio {
+  width: 100%;
+}
+.tf-blog-comments {
+  margin-top: 2rem;
+  border-top: 1px solid #e5e5e5;
+}
+.tf-blog-comments ol {
+  list-style: none;
+  padding: 0;
+}
+.tf-blog-comment-text {
+  white-space: pre-line;
+  margin: 0 0 1rem;
+}
+.tf-blog-pagination,
+.tf-blog-adjacent {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+/* Previous / next: labels in one column, links lined up in the next. */
+.tf-blog-adjacent {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 0.5rem;
+}
+.tf-blog-adjacent p {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  margin: 0;
+}
+.tf-blog-adjacent p > a {
+  justify-self: start;
+}

@@ -31,6 +31,9 @@ async function adminPage(browser: Browser, token: string) {
 const MENU: [string, string[]][] = [
   ["Reports", ["Pages Stats", "A/B experiments"]],
   ["Contents", ["Domains", "Pages", "Media", "Conf. emails", "Legal Pages", "Fonts"]],
+  // 024-blog: its own group, between Contents and Imports; new labels, so
+  // translated (FR-014 keeps only the pre-023 English ones): the e2e member reads French.
+  ["Blog", ["Articles", "Catégories", "Redirections", "Imports WordPress"]],
   ["Imports", ["Pages Import", "Penpot Import"]],
   ["Leads", ["Leads", "Consent records", "Data-subject requests"]],
   ["Settings", ["Users", "Activity log", "Languages", "Default"]],

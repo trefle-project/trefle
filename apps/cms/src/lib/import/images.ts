@@ -71,6 +71,7 @@ async function download(
   fetchImage: (url: string, signal: AbortSignal) => Promise<Response>,
   timeoutMs: number,
   local: Local = {},
+  accept = "image/",
 ): Promise<Buffer> {
   // 013: images that come with a saved page are taken from it, never fetched.
   const url = candidate.startsWith("embedded:") ? local.embedded?.get(candidate) : candidate;
@@ -102,7 +103,7 @@ async function download(
     throw new Failure("unreachable");
   }
   const type = (res.headers.get("content-type") ?? "").toLowerCase();
-  if (!type.startsWith("image/")) {
+  if (!type.startsWith(accept)) {
     await res.body.cancel().catch(() => undefined);
     throw new Failure("not-an-image");
   }
@@ -160,8 +161,26 @@ export async function normalise(input: Buffer, displayWidth: number): Promise<Bu
   throw new Failure("too-large");
 }
 
+/**
+ * 024-blog — one file through the same guard and limits as page imports:
+ * an image (`accept` "image/") or a sound ("audio/"). Rejects with an
+ * `ImageFailure["reason"]` string when it can't be used.
+ */
+export async function downloadMedia(url: string, accept: "image/" | "audio/", signal?: AbortSignal): Promise<Buffer> {
+  try {
+    return await download(url, signal, (u, s) => guardedFetch(u, { signal: s, headers: { "user-agent": IMPORT_IMAGES_UA } }), DOWNLOAD_TIMEOUT_MS, {}, accept);
+  } catch (e) {
+    if (e instanceof Failure) throw new Error(e.reason);
+    throw e;
+  }
+}
+
+/** True when `e` is a `downloadMedia`/`normalise` refusal (not a crash). */
+export const isMediaFailure = (e: unknown): e is Error =>
+  e instanceof Failure || (e instanceof Error && ["unreachable", "too-large", "not-an-image"].includes(e.message));
+
 /** "hero-photo" from ".../hero-photo.jpg?w=2000"; "image" when nothing usable. */
-function baseName(url: string): string {
+export function baseName(url: string): string {
   if (url.startsWith("data:") || url.startsWith("embedded:")) return "image";
   let last = "";
   try {

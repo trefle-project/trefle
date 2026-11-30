@@ -27,6 +27,7 @@ design decisions and tests live.
 | Authoring | Visual block editor (GrapesJS) inside the admin (Payload), page types and templates, carousel, direct HTML/CSS editing, custom scripts with consent gating, per-domain self-hosted fonts |
 | Import | A web page by URL (AI-assisted conversion), a saved web page file, or a whole Penpot design as editable draft pages |
 | Publishing | Any number of domains from one workspace, host-based routing, instant revalidation, legal pages generated per domain |
+| Blog | Dated articles per domain with categories, archived comments, an RSS feed and a sitemap; a WordPress importer that keeps dates, addresses, images and sounds |
 | Leads | Spam-resistant lead form, consent evidence, double opt-in e-mail, error recovery, notifications, CSV export |
 | GDPR | Consent records, data-subject export and erasure, unsubscribe, retention sweeps, privacy policy and legal notice, cookie banner |
 | Measurement | GTM with Google Consent Mode, page view statistics, multi-variant A/B tests with Bayesian significance and broken-test warnings |
@@ -152,6 +153,28 @@ generated from the operator's identity, the domain owner's identity (who
 owns the content and manages the leads), the list of suppliers and editable
 texts in every language. Lead forms link to the domain's policy. The admin
 lists what is still missing; headings of empty sections are hidden.
+
+**Blog** *(024)*. A domain can have a blog: dated articles written in a
+simple text editor (headings, emphasis, links, lists, quotes, images and MP3
+sounds from the media library, embedded YouTube / Vimeo / Dailymotion /
+SoundCloud players). Articles live at `/YYYY/MM/DD/<slug>`, listed newest
+first on the blog home (paginated) and per category (`/category/<slug>`),
+with an RSS feed at `/feed`. Embedded players load only when the visitor
+clicks « Play ». Articles imported from WordPress keep their comments,
+read-only. Every domain also gets `/sitemap.xml` and `/robots.txt`.
+In this first version the blog uses a built-in frame (title, tagline,
+category menu, the domain's fonts); designing it in the page editor,
+scheduled publishing and date archives come later. Guide:
+[Blog and WordPress import](blog.md).
+
+**WordPress import** *(024)*. An administrator uploads a WordPress export
+(`.xml`); every published post and page becomes a draft with its original
+date and address, images and MP3s go into the media library, approved
+comments are kept without e-mails or addresses, and every old WordPress
+address (`/?p=123`, attachment pages, feed variants) redirects to its new
+place. Videos hosted by WordPress.com itself (VideoPress) get the new address
+the administrator gives them. A report lists what to check; « Publish all »
+publishes the import. Re-importing the same file creates nothing.
 
 **Confirmation and form-retry pages.** Each domain has an editable
 confirmation page with the unsubscribe link *(003 US3)*, and a no-JavaScript
@@ -347,5 +370,6 @@ unit tests and the whole stack with Playwright end-to-end tests.
 | [021](../specs/021-legal-pages/) | Legal pages per domain | GDPR |
 | [022](../specs/022-ux-improvement/) | Admin UX improvements | Admin |
 | [023](../specs/023-admin-i18n/) | Bilingual admin (French / English) | Admin |
+| [024](../specs/024-blog/) | Blog and WordPress import | Publishing, import |
 
 Number 011 is not used.

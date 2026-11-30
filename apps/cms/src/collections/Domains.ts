@@ -7,6 +7,7 @@ import { normalizeGtmContainerId, validateGtmContainerId } from "../hooks/domain
 import { FONT_WEIGHTS } from "../lib/fonts";
 import { revalidateTags } from "../hooks/revalidate";
 import { sameInBoth } from "../i18n";
+import { DEFAULT_ZONE, isValidZone } from "../lib/admin-time";
 
 const HOSTNAME_RE = /^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?:\.(?!-)[a-z0-9-]{1,63})*$/;
 
@@ -202,6 +203,100 @@ export const Domains: CollectionConfig = {
         { name: "language", type: "relationship", relationTo: "languages", required: true, filterOptions: { isActive: { equals: true } } },
         { name: "privacyParagraph", label: { fr: "Politique de confidentialité", en: "Privacy policy" }, type: "richText" },
         { name: "noticeParagraph", label: { fr: "Mentions légales", en: "Legal notice" }, type: "richText" },
+      ],
+    },
+    {
+      // 024-blog (data-model.md) — one blog per domain, off by default: with
+      // `enabled` off none of the blog's public addresses exist.
+      name: "blog",
+      label: sameInBoth("Blog"),
+      type: "group",
+      admin: {
+        description: {
+          fr: "Articles datés, listés du plus récent au plus ancien, avec catégories et flux RSS.",
+          en: "Dated articles, listed newest first, with categories and an RSS feed.",
+        },
+      },
+      fields: [
+        {
+          name: "enabled",
+          label: { fr: "Blog activé", en: "Blog enabled" },
+          type: "checkbox",
+          defaultValue: false,
+          admin: {
+            description: {
+              fr: "Désactivé : les adresses du blog n'existent plus, aucun article n'est supprimé.",
+              en: "Off: the blog's addresses no longer exist; no article is deleted.",
+            },
+          },
+        },
+        {
+          // Pages whose path a blog address would use: the page wins (spec, Edge Cases).
+          name: "pathConflicts",
+          type: "ui",
+          admin: { components: { Field: "@/components/BlogPathConflicts#default" } },
+        },
+        {
+          name: "title",
+          label: { fr: "Titre du blog", en: "Blog title" },
+          type: "text",
+          admin: { description: { fr: "Affiché en tête du blog et dans le flux. Par défaut : le nom du domaine.", en: "Shown at the top of the blog and in the feed. Default: the domain's label." } },
+        },
+        {
+          name: "tagline",
+          label: { fr: "Sous-titre", en: "Tagline" },
+          type: "text",
+        },
+        {
+          name: "pageSize",
+          label: { fr: "Articles par page", en: "Articles per page" },
+          type: "number",
+          min: 1,
+          max: 50,
+          defaultValue: 10,
+        },
+        {
+          name: "timeZone",
+          label: { fr: "Fuseau horaire des dates", en: "Time zone of dates" },
+          type: "text",
+          defaultValue: DEFAULT_ZONE,
+          validate: (value: unknown) => (value == null || value === "" || isValidZone(value) ? true : "Fuseau horaire inconnu."),
+          admin: {
+            description: {
+              fr: "Le jour d'un article (et donc son adresse /AAAA/MM/JJ/…) est pris dans ce fuseau.",
+              en: "An article's day (and so its /YYYY/MM/DD/… address) is taken in this time zone.",
+            },
+            components: { Field: "@/components/TimezoneSelect.client#default" },
+          },
+        },
+        {
+          // 024-blog, style — iteration 1 has no editor-made layout; the logo
+          // and a CSS stored once here restyle the built-in frame on every
+          // blog page (docs/blog.md « Blog style »).
+          name: "logo",
+          label: { fr: "Logo du blog", en: "Blog logo" },
+          type: "upload",
+          relationTo: "media",
+          filterOptions: { mimeType: { contains: "image" } },
+          admin: {
+            description: {
+              fr: "Affiché en tête du blog à la place du titre (le titre reste le texte alternatif).",
+              en: "Shown at the top of the blog instead of the title (the title stays its alternative text).",
+            },
+          },
+        },
+        {
+          name: "css",
+          label: { fr: "CSS du blog", en: "Blog CSS" },
+          type: "code",
+          admin: {
+            language: "css",
+            description: {
+              fr: "Ajouté à chaque page du blog, après le style de base. Classes disponibles : voir le guide du blog. Pour une image de fond, collez l'adresse d'une image de la médiathèque.",
+              en: "Added to every blog page, after the base style. Available classes: see the blog guide. For a background image, paste the address of a media library image.",
+            },
+          },
+        },
       ],
     },
   ],

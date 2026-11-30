@@ -3,7 +3,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   // Server components are plain functions returning JSX; compile it the way
   // Next does (automatic runtime) so tests can call them directly.
-  esbuild: { jsx: "automatic" },
+  // Vite 8 (vitest 4) compiles with oxc, not esbuild.
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     environment: "node",
     include: ["tests/**/*.test.ts"],
