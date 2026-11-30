@@ -68,7 +68,8 @@ export const Media: CollectionConfig = {
     delete: isAdminOrEditor,
   },
   upload: {
-    mimeTypes: ["image/*", "application/pdf"],
+    // 024-blog (FR-017b) — MP3 sounds for blog articles.
+    mimeTypes: ["image/*", "application/pdf", "audio/mpeg"],
   },
   hooks: {
     // 017-edge-protection — never-reused object keys, old keys kept as aliases.

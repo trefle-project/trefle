@@ -354,6 +354,19 @@ export const Pages: CollectionConfig = {
       },
       hooks: { beforeDuplicate: [() => null] },
     },
+    {
+      // 024-blog — set by the WordPress import on the pages it creates.
+      name: "blogImport",
+      type: "relationship",
+      relationTo: "blog-imports",
+      admin: {
+        position: "sidebar",
+        readOnly: true,
+        description: { fr: "Page créée par un import WordPress.", en: "Page created by a WordPress import." },
+        condition: (data) => Boolean(data?.blogImport),
+      },
+      hooks: { beforeDuplicate: [() => null] },
+    },
     builderField,
     formField,
     {

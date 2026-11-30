@@ -829,11 +829,11 @@ l'environnement du cms, « Rafraîchir » affiche leurs verdicts.
 page publique dans le conteneur `browser`, la convertit en blocs de l'éditeur
 avec l'API Claude et range ses images dans la médiathèque.
 
-**Services.** `browser` (`mcr.microsoft.com/playwright:v1.63.0-noble`,
+**Services.** `browser` (`mcr.microsoft.com/playwright:v1.64.1-noble`,
 `playwright run-server` sur le port 3100) démarre avec le `$COMPOSE up -d`
 habituel. Il ne publie aucun port, est sur son propre réseau `browser`
 partagé uniquement avec `cms`, et plafonné à `mem_limit: 1g`. Au premier
-démarrage il télécharge Playwright 1.63.0 depuis npm (quelques secondes).
+démarrage il télécharge Playwright 1.64.1 depuis npm (quelques secondes).
 Mémoire : le navigateur utilise au plus 1 Go des 8 Go du KVM 2, et chaque
 import affiche une page à la fois ; après activation, vérifier avec
 `docker stats --no-stream` pendant un import que l'hôte garde de la marge.
@@ -1001,6 +1001,11 @@ curl -sI 'https://domaine-client.fr/confirm?token=x&y=1' | grep -i '^location'
 La réponse doit être `https://www.domaine-client.fr/confirm?token=x&y=1`. Si
 le registrar ne sait pas le faire, transférer plutôt toute la zone du client
 dans notre compte Cloudflare (research R2).
+Dans ce cas (ou pour un domaine alias), une fois la zone ajoutée au compte
+et ses serveurs de noms changés : `infra/cloudflare/redirect-zone.sh
+domaine-client.fr https://www.domaine-client.fr` pose la redirection 301
+(chemin et paramètres gardés) sans toucher aux MX ni aux TXT (024-blog,
+research R10).
 
 Ensuite, comme à l'étape 4 : ajouter `www.domaine-client.fr` à
 `WEB_HOSTNAMES` (à la place de la racine), release, et dans l'admin mettre

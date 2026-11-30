@@ -7,7 +7,8 @@ export default defineConfig({
   // Next.js itself uses the automatic runtime (tsconfig's "jsx": "preserve"
   // defers to the bundler), so match that here rather than importing React
   // into every .tsx file just for this test environment.
-  esbuild: { jsx: "automatic" },
+  // Vite 8 (vitest 4) compiles with oxc, not esbuild.
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     environment: "node",
     include: ["tests/**/*.test.{ts,tsx}"],

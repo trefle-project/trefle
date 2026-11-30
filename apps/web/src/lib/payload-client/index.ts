@@ -32,7 +32,8 @@ interface GetOptions {
   revalidate?: number;
 }
 
-async function get<T>(path: string, query: Record<string, string>, opts: GetOptions = {}): Promise<T> {
+/** Exported for the blog queries (`./blog.ts`). */
+export async function get<T>(path: string, query: Record<string, string>, opts: GetOptions = {}): Promise<T> {
   const url = new URL(`${base()}${path}`);
   for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
 
@@ -68,6 +69,18 @@ export interface Domain {
   ownLegalNoticeUrl?: string | null;
   /** 015-penpot-site-import, User Story 4 — « Polices du domaine »; `files` expanded at depth 1. */
   fonts?: { family?: string; files?: (FontFileDoc | number | string)[] }[];
+  /** 024-blog — the domain's blog settings. */
+  blog?: {
+    enabled?: boolean | null;
+    title?: string | null;
+    tagline?: string | null;
+    pageSize?: number | null;
+    timeZone?: string | null;
+    /** Media at depth 1 (an id when not expanded). */
+    logo?: { id: number; url?: string | null; width?: number | null; height?: number | null } | number | null;
+    css?: string | null;
+  } | null;
+  label?: string | null;
 }
 
 /** A stored font file (`fonts` collection), as expanded on a domain. */
@@ -172,9 +185,10 @@ export interface PageCustomCode {
   blocks?: (CodeSnippet & { codeId: string })[];
 }
 
-interface Paginated<T> {
+export interface Paginated<T> {
   docs: T[];
   totalDocs: number;
+  totalPages?: number;
 }
 
 // --- Queries ---------------------------------------------------------------

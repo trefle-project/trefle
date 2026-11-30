@@ -23,6 +23,7 @@ type Reason =
   | "domain-deleted"
   | "settings-changed"
   | "experiment-changed"
+  | "blog-changed"
   | "media";
 
 const MAX_ATTEMPTS = 3;

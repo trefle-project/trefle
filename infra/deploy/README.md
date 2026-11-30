@@ -808,11 +808,11 @@ shows their verdicts.
 in the `browser` container, converts it into editor blocks with the Claude
 API and stores its images in the Media library.
 
-**Services.** `browser` (`mcr.microsoft.com/playwright:v1.63.0-noble`,
+**Services.** `browser` (`mcr.microsoft.com/playwright:v1.64.1-noble`,
 `playwright run-server` on port 3100) comes up with the normal `$COMPOSE up
 -d`. It publishes no port, sits on its own `browser` network shared with
 `cms` only, and is capped at `mem_limit: 1g`. Its first start downloads
-Playwright 1.63.0 from npm (a few seconds). Memory: the browser can use at
+Playwright 1.64.1 from npm (a few seconds). Memory: the browser can use at
 most 1 GB of the KVM 2's 8 GB, and each import renders one page at a time;
 after enabling imports, check `docker stats --no-stream` during an import
 to confirm the host keeps headroom.
@@ -978,6 +978,11 @@ curl -sI 'https://client-domain.fr/confirm?token=x&y=1' | grep -i '^location'
 The answer must be `https://www.client-domain.fr/confirm?token=x&y=1`. If the
 registrar cannot do that, move the client's whole zone into our Cloudflare
 account instead (research R2).
+
+In that case (or for an alias domain), once the zone is in the account and
+its nameservers changed: `infra/cloudflare/redirect-zone.sh client.example
+https://www.client.example` sets the 301 (path and query kept) without
+touching MX or TXT records (024-blog, research R10).
 
 **GoDaddy's domain forwarding does not keep the path** (checked 2026-10-10 on
 `client-site.example`: `/` → 301 to `www.`, any other path → 404). It

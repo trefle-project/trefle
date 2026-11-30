@@ -16,7 +16,7 @@ when_to_use: >-
   apply in the canvas", "users lose their work after reload", "my custom
   component turns into a plain div".
 license: MIT
-allowed-tools: 'Bash(${CLAUDE_SKILL_DIR}/scripts/gjs-api.sh *) Bash(rg *) Bash(grep *) Bash(node -p *) Bash(node -e *)'
+allowed-tools: 'Bash(${CLAUDE_SKILL_DIR}/scripts/gjs-api.sh *) Bash(rg *) Bash(grep *)'
 ---
 
 # GrapesJS

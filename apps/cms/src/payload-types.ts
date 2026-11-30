@@ -71,12 +71,16 @@ export interface Config {
     experiments: Experiment;
     domains: Domain;
     pages: Page;
+    articles: Article;
+    categories: Category;
+    redirects: Redirect;
     media: Media;
     'opt-in-emails': OptInEmail;
     'legal-versions': LegalVersion;
     fonts: Font;
     'page-imports': PageImport;
     'site-imports': SiteImport;
+    'blog-imports': BlogImport;
     leads: Lead;
     'consent-records': ConsentRecord;
     'data-subject-requests': DataSubjectRequest;
@@ -101,12 +105,16 @@ export interface Config {
     experiments: ExperimentsSelect<false> | ExperimentsSelect<true>;
     domains: DomainsSelect<false> | DomainsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
+    articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'opt-in-emails': OptInEmailsSelect<false> | OptInEmailsSelect<true>;
     'legal-versions': LegalVersionsSelect<false> | LegalVersionsSelect<true>;
     fonts: FontsSelect<false> | FontsSelect<true>;
     'page-imports': PageImportsSelect<false> | PageImportsSelect<true>;
     'site-imports': SiteImportsSelect<false> | SiteImportsSelect<true>;
+    'blog-imports': BlogImportsSelect<false> | BlogImportsSelect<true>;
     leads: LeadsSelect<false> | LeadsSelect<true>;
     'consent-records': ConsentRecordsSelect<false> | ConsentRecordsSelect<true>;
     'data-subject-requests': DataSubjectRequestsSelect<false> | DataSubjectRequestsSelect<true>;
@@ -151,6 +159,7 @@ export interface Config {
       'page-import-sweep': TaskPageImportSweep;
       'site-import': TaskSiteImport;
       'ab-analysis': TaskAbAnalysis;
+      'blog-import': TaskBlogImport;
       inline: {
         input: unknown;
         output: unknown;
@@ -235,6 +244,10 @@ export interface Page {
    * Page created by a Penpot site import.
    */
   siteImport?: (number | null) | SiteImport;
+  /**
+   * Page created by a WordPress import.
+   */
+  blogImport?: (number | null) | BlogImport;
   builder?: {
     projectData?:
       | {
@@ -467,6 +480,33 @@ export interface Domain {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Dated articles, listed newest first, with categories and an RSS feed.
+   */
+  blog?: {
+    /**
+     * Off: the blog's addresses no longer exist; no article is deleted.
+     */
+    enabled?: boolean | null;
+    /**
+     * Shown at the top of the blog and in the feed. Default: the domain's label.
+     */
+    title?: string | null;
+    tagline?: string | null;
+    pageSize?: number | null;
+    /**
+     * An article's day (and so its /YYYY/MM/DD/… address) is taken in this time zone.
+     */
+    timeZone?: string | null;
+    /**
+     * Shown at the top of the blog instead of the title (the title stays its alternative text).
+     */
+    logo?: (number | null) | Media;
+    /**
+     * Added to every blog page, after the base style. Available classes: see the blog guide. For a background image, paste the address of a media library image.
+     */
+    css?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -635,7 +675,6 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -794,6 +833,55 @@ export interface SiteImport {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-imports".
+ */
+export interface BlogImport {
+  id: number;
+  /**
+   * This domain's blog must be enabled (Domains → Blog).
+   */
+  domain: number | Domain;
+  status: 'new' | 'analysed' | 'queued' | 'running' | 'done' | 'failed' | 'cancelled';
+  fileName?: string | null;
+  summary?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Videos hosted by WordPress.com: they disappear with the site. Paste each one's new address (YouTube, Vimeo, Dailymotion); empty: the article will say « Video unavailable ».
+   */
+  videoReplacements?:
+    | {
+        guid: string;
+        postTitle?: string | null;
+        postDate?: string | null;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  cancelRequested?: boolean | null;
+  report?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+  source?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "experiments".
  */
 export interface Experiment {
@@ -830,6 +918,113 @@ export interface Experiment {
     | null;
   analysisRefreshedAt?: string | null;
   analysisError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles".
+ */
+export interface Article {
+  id: number;
+  title: string;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  bodyHtml?: string | null;
+  /**
+   * Shown in lists and in the feed. Empty: the start of the text.
+   */
+  excerpt?: string | null;
+  featuredImage?: (number | null) | Media;
+  /**
+   * Comments taken over from the old site, shown read-only. Delete a row to remove a comment.
+   */
+  archivedComments?:
+    | {
+        authorName: string;
+        date: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+  };
+  domain: number | Domain;
+  status: 'draft' | 'published';
+  /**
+   * May be in the past. Empty when publishing: now.
+   */
+  publishedAt?: string | null;
+  category: number | Category;
+  /**
+   * Empty: taken from the title. The article is published at /YYYY/MM/DD/<slug>.
+   */
+  slug?: string | null;
+  path?: string | null;
+  authorName?: string | null;
+  language?: (number | null) | Language;
+  format?: ('standard' | 'link' | 'image' | 'video' | 'audio') | null;
+  blogImport?: (number | null) | BlogImport;
+  origin?: {
+    system?: string | null;
+    externalId?: string | null;
+    url?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  domain: number | Domain;
+  name: string;
+  /**
+   * Lowercase letters, digits and dashes; the list is at /category/<slug>. Empty: taken from the name.
+   */
+  slug: string;
+  description?: string | null;
+  /**
+   * Order of this category's list. The blog home stays newest first.
+   */
+  articleOrder?: ('newest' | 'oldest') | null;
+  origin?: {
+    system?: string | null;
+    externalId?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: number;
+  domain: number | Domain;
+  /**
+   * Path starting with /, or a WordPress link /?p=123.
+   */
+  from: string;
+  to: string;
+  source: 'article' | 'category' | 'import' | 'manual';
   updatedAt: string;
   createdAt: string;
 }
@@ -1129,7 +1324,14 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'retention-sweep' | 'page-import' | 'page-import-sweep' | 'site-import' | 'ab-analysis';
+        taskSlug:
+          | 'inline'
+          | 'retention-sweep'
+          | 'page-import'
+          | 'page-import-sweep'
+          | 'site-import'
+          | 'ab-analysis'
+          | 'blog-import';
         taskID: string;
         input?:
           | {
@@ -1163,7 +1365,16 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    ('inline' | 'retention-sweep' | 'page-import' | 'page-import-sweep' | 'site-import' | 'ab-analysis') | null;
+    | (
+        | 'inline'
+        | 'retention-sweep'
+        | 'page-import'
+        | 'page-import-sweep'
+        | 'site-import'
+        | 'ab-analysis'
+        | 'blog-import'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1203,6 +1414,18 @@ export interface PayloadLockedDocument {
         value: number | Page;
       } | null)
     | ({
+        relationTo: 'articles';
+        value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: number | Redirect;
+      } | null)
+    | ({
         relationTo: 'media';
         value: number | Media;
       } | null)
@@ -1225,6 +1448,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'site-imports';
         value: number | SiteImport;
+      } | null)
+    | ({
+        relationTo: 'blog-imports';
+        value: number | BlogImport;
       } | null)
     | ({
         relationTo: 'leads';
@@ -1394,6 +1621,17 @@ export interface DomainsSelect<T extends boolean = true> {
         noticeParagraph?: T;
         id?: T;
       };
+  blog?:
+    | T
+    | {
+        enabled?: T;
+        title?: T;
+        tagline?: T;
+        pageSize?: T;
+        timeZone?: T;
+        logo?: T;
+        css?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1414,6 +1652,7 @@ export interface PagesSelect<T extends boolean = true> {
   optInEmail?: T;
   importedFrom?: T;
   siteImport?: T;
+  blogImport?: T;
   builder?:
     | T
     | {
@@ -1478,6 +1717,81 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "articles_select".
+ */
+export interface ArticlesSelect<T extends boolean = true> {
+  title?: T;
+  body?: T;
+  bodyHtml?: T;
+  excerpt?: T;
+  featuredImage?: T;
+  archivedComments?:
+    | T
+    | {
+        authorName?: T;
+        date?: T;
+        text?: T;
+        id?: T;
+      };
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+      };
+  domain?: T;
+  status?: T;
+  publishedAt?: T;
+  category?: T;
+  slug?: T;
+  path?: T;
+  authorName?: T;
+  language?: T;
+  format?: T;
+  blogImport?: T;
+  origin?:
+    | T
+    | {
+        system?: T;
+        externalId?: T;
+        url?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  domain?: T;
+  name?: T;
+  slug?: T;
+  description?: T;
+  articleOrder?: T;
+  origin?:
+    | T
+    | {
+        system?: T;
+        externalId?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  domain?: T;
+  from?: T;
+  to?: T;
+  source?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1635,6 +1949,32 @@ export interface SiteImportsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-imports_select".
+ */
+export interface BlogImportsSelect<T extends boolean = true> {
+  domain?: T;
+  status?: T;
+  fileName?: T;
+  summary?: T;
+  videoReplacements?:
+    | T
+    | {
+        guid?: T;
+        postTitle?: T;
+        postDate?: T;
+        url?: T;
+        id?: T;
+      };
+  cancelRequested?: T;
+  report?: T;
+  startedAt?: T;
+  finishedAt?: T;
+  source?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "leads_select".
  */
 export interface LeadsSelect<T extends boolean = true> {
@@ -1720,7 +2060,6 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
-  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:
@@ -2248,6 +2587,16 @@ export interface TaskSiteImport {
  */
 export interface TaskAbAnalysis {
   input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskBlog-import".
+ */
+export interface TaskBlogImport {
+  input: {
+    blogImportId: number;
+  };
   output?: unknown;
 }
 /**

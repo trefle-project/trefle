@@ -79,6 +79,18 @@ describe("classify (contract §1)", () => {
     ["unsubscribe", new Request("https://a.example/unsubscribe"), "pass"],
     ["form-retry", new Request("https://a.example/form-retry"), "pass"],
     ["a page whose path starts like one", new Request("https://a.example/previews-offre"), "page"],
+    ["024 feed", new Request("https://a.example/feed"), "pass"],
+    ["024 feed variant", new Request("https://a.example/feed/rss/"), "pass"],
+    ["024 comments feed", new Request("https://a.example/comments/feed"), "pass"],
+    ["024 category feed", new Request("https://a.example/category/photo/feed"), "pass"],
+    ["024 sitemap", new Request("https://a.example/sitemap.xml"), "pass"],
+    ["024 robots", new Request("https://a.example/robots.txt"), "pass"],
+    ["024 WordPress ?p=", new Request("https://a.example/?p=318"), "pass"],
+    ["024 WordPress ?page_id=", new Request("https://a.example/?page_id=90"), "pass"],
+    ["024 replytocom", new Request("https://a.example/2012/05/04/x/?replytocom=7"), "pass"],
+    ["024 article", new Request("https://a.example/2012/05/04/x"), "page"],
+    ["024 category list", new Request("https://a.example/category/photo"), "page"],
+    ["024 a page named like the feed", new Request("https://a.example/feedback"), "page"],
   ])("%s → %s", (_label, request, expected) => {
     expect(classify(request)).toBe(expected);
   });

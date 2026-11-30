@@ -13,6 +13,7 @@
 | Custom code and direct HTML editing | [custom-code.md](custom-code.md) | [code-personnalise.fr.md](code-personnalise.fr.md) |
 | Importing a Penpot site, domain fonts | [penpot-import.md](penpot-import.md) | [import-penpot.fr.md](import-penpot.fr.md) |
 | The carousel block | [carousel.md](carousel.md) | [carrousel.fr.md](carrousel.fr.md) |
+| Blog and WordPress import | [blog.md](blog.md) | [blog.fr.md](blog.fr.md) |
 
 ## Operations
 
