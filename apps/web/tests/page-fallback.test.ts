@@ -11,7 +11,8 @@ const pingPageView = vi.fn();
 const getSettings = vi.fn().mockResolvedValue({ cookieBannerTranslations: [] });
 class PayloadUnavailableError extends Error {}
 // 015 — domain fonts: none for these pages.
-vi.mock("../src/lib/payload-client", () => ({ getPublishedPage, pingPageView, getSettings, PayloadUnavailableError, domainFontFiles: () => [], getMediaAliases: async () => ({}) }));
+// 024-blog — the stored-redirect lookup on a miss finds nothing here.
+vi.mock("../src/lib/payload-client", () => ({ get: async () => ({ docs: [], totalDocs: 0 }), getPublishedPage, pingPageView, getSettings, PayloadUnavailableError, domainFontFiles: () => [], getMediaAliases: async () => ({}) }));
 
 vi.mock("../src/lib/tokens", () => ({ signFormToken: () => "test-token" }));
 // 014 — the request nonce comes from `headers()`, unavailable outside a real request.

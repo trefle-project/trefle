@@ -14,6 +14,7 @@ export * from "./fonts";
 export * from "./carousel";
 export * from "./ab-bucket";
 export * from "./edge";
+export * from "./blog";
 
 // --- Cache tags (see contracts/revalidation.md) ------------------------------
 
@@ -67,6 +68,7 @@ export const revalidateSchema = z.object({
     "domain-deleted",
     "settings-changed",
     "experiment-changed",
+    "blog-changed",
     "media",
   ]),
   tags: z.array(z.string()).min(1),

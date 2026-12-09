@@ -11,6 +11,8 @@ import {
 
 import { isEdgeRequest } from "./lib/edge-mode";
 import { getActiveDomainByHost, getRunningTestFor } from "./lib/payload-client";
+import { getRedirect } from "./lib/payload-client/blog";
+import { withoutReplyToCom, wpLegacyKey } from "./lib/wp-legacy";
 
 /** Same normalisation as `lib/domains.ts`'s `requestHostname()` — duplicated
  * here because middleware gets the request directly, not via `next/headers`
@@ -118,7 +120,53 @@ function assetFontOrigin(): string {
   }
 }
 
+/**
+ * 024-blog (research R6) — WordPress links carried in the query string:
+ * `?replytocom=` is dropped (one 301), and `/?p=123`-style links lead to
+ * where the import stored them. No stored redirect: the request goes on as
+ * usual (a site that is not a former WordPress keeps any `?p=`). Next needs
+ * an absolute `Location` (a relative one is an « Invalid URL » 500): it is
+ * built on the request's own URL, so the visitor's host is kept.
+ */
+function redirectTo(request: NextRequest, target: string): NextResponse {
+  const url = request.nextUrl.clone();
+  // Behind Caddy / Cloudflare the visitor's scheme and host come in the forwarded headers.
+  const proto = request.headers.get("x-forwarded-proto");
+  if (proto === "https" || proto === "http") url.protocol = `${proto}:`;
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (host) {
+    // Set hostname and port separately: assigning `host` without a port keeps the old one.
+    const [name, port = ""] = host.split(",")[0]!.trim().split(":");
+    url.hostname = name!;
+    url.port = port;
+  }
+  const [path, query = ""] = target.split("?");
+  url.pathname = path!;
+  url.search = query ? `?${query}` : "";
+  return NextResponse.redirect(url, 301);
+}
+
+async function wpLegacyRedirect(request: NextRequest): Promise<NextResponse | null> {
+  const { pathname, searchParams } = request.nextUrl;
+  if (pathname.startsWith("/api/") || pathname.startsWith("/_next/")) return null;
+  const stripped = withoutReplyToCom(pathname, searchParams);
+  if (stripped) return redirectTo(request, stripped);
+  const key = wpLegacyKey(searchParams);
+  if (!key) return null;
+  try {
+    const domain = await getActiveDomainByHost(hostnameFrom(request));
+    if (!domain?.blog?.enabled) return null;
+    const to = await getRedirect(domain.id, key);
+    return to ? redirectTo(request, to) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function middleware(request: NextRequest): Promise<NextResponse> {
+  const legacy = await wpLegacyRedirect(request);
+  if (legacy) return legacy;
+
   // 020 — edge mode: a placeholder the Worker replaces per visit, so one
   // cached copy serves everyone with a fresh nonce each time.
   const edge = isEdgeRequest(request.headers);

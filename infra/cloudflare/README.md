@@ -23,6 +23,7 @@ Cloudflare does) and `origin-access.md` (what the origin accepts). Decisions:
 | `refresh-ips.sh` | Cloudflare's address ranges → `infra/deploy/cloudflare-ips.caddy` (Caddy trusts `CF-Connecting-IP` only from them) + the list for the Hostinger firewall. |
 | `origin-firewall.sh` | The Hostinger VPS firewall (Hostinger API): 22/tcp open, 443/tcp only from Cloudflare's ranges, everything else dropped. Idempotent; `--dry-run`. Re-run whenever `refresh-ips.sh` changes the list. |
 | `add-client-domain.sh` | A client `www.` host through Cloudflare for SaaS; prints the two records the client adds and the registrar forwarding. |
+| `redirect-zone.sh` | 024: a zone of our account whose root and `www.` host only redirect (301, path and query kept) to a Trefle host — a client root the registrar can't forward properly, or an alias domain. Proxied placeholder records for the redirected hosts; MX/TXT untouched. `--dry-run`. |
 | `purge-media.sh` | Image take-down: purge an asset key by URL and the image host by hostname. |
 | `access/application.json`, `access/policies.json` | 019: the Cloudflare Access application over the internal hosts and its two policies (members, automation). |
 | `access.sh` | 019: applies them and syncs the member list from the CMS. Run by `apply.sh`, or alone with `apply.sh --sync-members`. |
@@ -39,6 +40,7 @@ Cloudflare does) and `origin-access.md` (what the origin accepts). Decisions:
 | `CLOUDFLARE_DNS_TOKEN` | VPS `infra/.env` (Caddy) | this zone only: Zone → Read, DNS → Edit — nothing else |
 | `CLOUDFLARE_ACCOUNT_ID` | `secret.env` | the account (020 edge Worker) |
 | `CLOUDFLARE_WORKERS_TOKEN` | `secret.env` — **never on the VPS** | Account → Workers Scripts Edit, Queues Edit, Account Analytics Read; this zone → Workers Routes Edit |
+| `CLOUDFLARE_REDIRECT_TOKEN` | `secret.env` — **never on the VPS** | 024: the redirect-only zones (e.g. `chtiguevara.org`, `chti-guevara.org`): Zone → Read, DNS → Edit, Single Redirect (Dynamic URL Redirects) → Edit |
 | `CLOUDFLARE_PURGE_TOKEN` | VPS `infra/.env` (renderer) | this zone only: Cache Purge — nothing else |
 | `EDGE_SECRET` | VPS `infra/.env` (renderer) **and** Worker secret | `openssl rand -hex 32`; same value in both |
 | `ACME_DELEGATE_HOSTNAME` | both | `acme-delegate.example.com` |

@@ -31,6 +31,11 @@ import { AbExposures } from "./collections/AbExposures";
 import { AbConversions } from "./collections/AbConversions";
 import { LegalVersions } from "./collections/LegalVersions";
 import { Pages } from "./collections/Pages";
+import { Articles } from "./collections/Articles";
+import { Categories } from "./collections/Categories";
+import { Redirects } from "./collections/Redirects";
+import { BlogImports } from "./collections/BlogImports";
+import { blogImportTask } from "./jobs/blogImport";
 import { SiteImports } from "./collections/SiteImports";
 import { Users } from "./collections/Users";
 import { isAdminOrEditor } from "./access";
@@ -158,12 +163,17 @@ export default buildConfig({
     Experiments,
     Domains,
     Pages,
+    // 024-blog
+    Articles,
+    Categories,
+    Redirects,
     Media,
     OptInEmails,
     LegalVersions,
     Fonts,
     PageImports,
     SiteImports,
+    BlogImports,
     Leads,
     ConsentRecords,
     DataSubjectRequests,
@@ -213,7 +223,7 @@ export default buildConfig({
   // queues it (`runByID`); the every-minute `imports` autoRun is the safety
   // net for a run lost to a restart, and also runs the stale-import sweep.
   jobs: {
-    tasks: [retentionSweepTask, pageImportTask, pageImportSweepTask, siteImportTask, abAnalysisTask],
+    tasks: [retentionSweepTask, pageImportTask, pageImportSweepTask, siteImportTask, abAnalysisTask, blogImportTask],
     autoRun: [
       { cron: "0 3 * * *", queue: "default", limit: 100 },
       { cron: "* * * * *", queue: "imports", limit: 5 },
