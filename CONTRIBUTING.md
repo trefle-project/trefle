@@ -19,6 +19,14 @@ other licences. Before your first pull request can be merged, you sign the
 [Contributor License Agreement](CLA.md): the CLA bot asks you to post one
 comment on the pull request. You keep the copyright in your work.
 
+- The required `cla` check lists who has not signed yet and gives the exact
+  sentence to post. Once you have commented it, the check turns green.
+- Every commit's author e-mail must be linked to your GitHub account
+  (Settings → Emails), or the check cannot match it to your signature. After
+  fixing that, comment `recheck`.
+- Changes to `.github/` (CI, the CLA bot) are reviewed and merged by the
+  maintainer; the `cla` check says so on such pull requests.
+
 ## Development setup
 
 See the [README](README.md#run-it-locally). In short: Docker, Node 24, then

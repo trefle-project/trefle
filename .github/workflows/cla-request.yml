@@ -1,0 +1,24 @@
+# Contributor License Agreement, step 1 of 2. Runs on `pull_request` (never
+# `pull_request_target`) and does nothing: when it completes, cla.yml runs from
+# the default branch and posts the `cla` check (see .github/scripts/cla.cjs).
+# A pull request that removes or renames this workflow gets no `cla` check,
+# so it cannot be merged without the maintainer.
+name: CLA request
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  request:
+    name: CLA request
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      # The CLA bot's own tests; the check itself is posted by cla.yml.
+      - run: node --test .github/scripts/cla.test.cjs
