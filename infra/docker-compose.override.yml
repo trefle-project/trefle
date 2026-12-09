@@ -57,6 +57,9 @@ services:
       # `TOTP_DISABLED=0 docker compose … up -d cms` runs it enabled, for the
       # E2E_TOTP=1 spec (apps/web/tests/e2e/admin-totp.spec.ts).
       TOTP_DISABLED: ${TOTP_DISABLED:-1}
+      # 025-mcp-read-access — on in dev and the e2e suite (which runs against
+      # this stack); off in production unless infra/.env says MCP_ENABLED=1.
+      MCP_ENABLED: ${MCP_ENABLED:-1}
     depends_on:
       db:
         condition: service_healthy

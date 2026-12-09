@@ -2,6 +2,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const revalidateTags = vi.fn(async () => {});
 vi.mock("../src/hooks/revalidate", () => ({ revalidateTags }));
+// T072 — the YouTube thumbnail download, without the network.
+const downloadMedia = vi.fn(async (url: string) => Buffer.from(`jpeg:${url}`));
+vi.mock("../src/lib/import/images", () => ({ downloadMedia, normalise: async (b: Buffer) => b }));
+vi.mock("sharp", () => ({ default: () => ({ metadata: async () => ({ width: 1280 }) }) }));
 
 const { articleBeforeChange, articleRedirectOnMove, articleRedirectsOnDelete, articleRevalidate } = await import("../src/hooks/articles");
 const { Categories } = await import("../src/collections/Categories");
@@ -85,6 +89,12 @@ describe("articleBeforeChange", () => {
     expect(html).toContain('<audio controls preload="none" src="/media/tchao.mp3">');
     expect(html).toContain('data-src="https://www.youtube-nocookie.com/embed/wdyC0Oad460"');
     expect(html).not.toContain("<iframe");
+    // T072 — its thumbnail, stored with us and kept in the block.
+    const poster = payload.db.media!.find((m) => String(m.filename).startsWith("youtube-wdyC0Oad460-"))!;
+    expect(downloadMedia).toHaveBeenCalledWith("https://i.ytimg.com/vi/wdyC0Oad460/maxresdefault.jpg", "image/");
+    expect(html).toContain(`<img class="trefle-embed-poster" src="/media/${poster.filename}" alt="" loading="lazy">`);
+    const block = (out.body as { root: { children: { fields?: { poster?: unknown } }[] } }).root.children[3]!;
+    expect(block.fields!.poster).toBe(poster.id);
   });
 });
 

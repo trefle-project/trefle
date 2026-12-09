@@ -10,10 +10,14 @@
   "engines": {
     "node": ">=24"
   },
-  "//overrides": "002-security-hardening Phase 4a — force patched transitives without bumping Payload (Phase 4b does that). undici stays on major 7; uuid clears GHSA-w5hq-g745-h8pq.",
+  "//overrides": "002-security-hardening Phase 4a — force patched transitives without bumping Payload (Phase 4b does that). undici stays on major 7; uuid clears GHSA-w5hq-g745-h8pq. 025-mcp-read-access (T001 inspection): one MCP SDK for the whole tree, 1.32.0 — @payloadcms/plugin-mcp@3.92.1 pins 1.30.0 and mcp-handler@1.1.0 peer-pins 1.26.0, both with published advisories fixed in 1.32.0 (specs/025-mcp-read-access/inspection-plugin-mcp.md). Same inspection: the plugin's private zod 3.25.76 has GHSA-mrhx-c7xc-m3w5 (fixed only in zod >= 4.6.6); the plugin gets the repo's zod 4.6.7, its 21 tool schemas checked to convert and parse with it.",
   "overrides": {
     "undici": "^7.29.1",
-    "uuid": "^11.1.1"
+    "uuid": "^11.1.1",
+    "@modelcontextprotocol/sdk": "1.32.0",
+    "@payloadcms/plugin-mcp": {
+      "zod": "4.6.7"
+    }
   },
   "scripts": {
     "dev": "npm run dev --workspaces --if-present",

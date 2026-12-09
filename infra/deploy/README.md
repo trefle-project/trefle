@@ -808,11 +808,11 @@ shows their verdicts.
 in the `browser` container, converts it into editor blocks with the Claude
 API and stores its images in the Media library.
 
-**Services.** `browser` (`mcr.microsoft.com/playwright:v1.64.1-noble`,
+**Services.** `browser` (`mcr.microsoft.com/playwright:v1.65.2-noble`,
 `playwright run-server` on port 3100) comes up with the normal `$COMPOSE up
 -d`. It publishes no port, sits on its own `browser` network shared with
 `cms` only, and is capped at `mem_limit: 1g`. Its first start downloads
-Playwright 1.64.1 from npm (a few seconds). Memory: the browser can use at
+Playwright 1.65.2 from npm (a few seconds). Memory: the browser can use at
 most 1 GB of the KVM 2's 8 GB, and each import renders one page at a time;
 after enabling imports, check `docker stats --no-stream` during an import
 to confirm the host keeps headroom.
@@ -1219,3 +1219,151 @@ curl -sI https://www.example.com/legal-notice?lang=en | grep -iE '^HTTP'
 
 The first answers `308` with `location: /legal-notice?lang=en` (or the owner's
 own page, with a `307`); the second `200`.
+
+## Step 10 — AI access (MCP) (025-mcp-read-access)
+
+Members' AI assistants (Claude Code, Claude Desktop, any MCP client) can
+**read** the workspace: pages and their text, blog articles, domains,
+redirects, languages, categories, fonts, opt-in e-mails, media, page figures
+and A/B tests. No personal data comes back (no leads, no members). Since
+026-mcp-draft-writes they can also **prepare drafts** (articles, SEO fields,
+page texts, redirects), only inside a write window a member opens with their
+second-factor code (10.4); nothing can be published or deleted this way. Each assistant uses an access key that an
+Administrator creates for one member; it reads with that member's rights.
+Off by default: `/api/mcp` answers `404` and the key screen is hidden.
+
+Three locks, in order: Cloudflare Access (the `trefle-mcp` service token),
+Caddy's Access token check (8.5), then the key. After 10 refused keys from
+one address in 15 minutes, that address gets `429` until the window ends.
+
+### 10.1 Switch it on (once)
+
+1. **Release** the version that brings it, as usual (§2.0). It stays off;
+   the release adds the key tables and recreates Caddy (its Caddyfile
+   changed: the admin host now sets `X-Real-IP`).
+2. **The service token**, from your machine at the repository root: set
+   `MCP_ENABLED=1` in `infra/cloudflare/secret.env`, commit it, then run:
+
+```bash
+infra/cloudflare/apply.sh --sync-members
+```
+
+   The first run creates the `trefle-mcp` token and prints two lines,
+   `CF-Access-Client-Id: …` and `CF-Access-Client-Secret: …`. Cloudflare
+   never shows the secret again: put both in the password manager (not in
+   `secret.env`, the script never needs them). Every run then says the token
+   is present and gives its expiry (one year).
+3. **The CMS**, on the VPS as `trefle`: add `MCP_ENABLED=1` to `infra/.env`
+   (it is empty by default), then recreate `cms`:
+
+```bash
+cd ~/trefle && $COMPOSE up -d --force-recreate cms
+```
+
+4. **Check**: without a key the endpoint now answers `401` (it answered `404`
+   while off; through Access, so with the two headers of step 2):
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://CMS_HOSTNAME/api/mcp -H "CF-Access-Client-Id: PASTE_THE_ID" -H "CF-Access-Client-Secret: PASTE_THE_SECRET"
+```
+
+### 10.2 Create a key
+
+Administrators only: **Settings → AI access keys → Create**.
+
+- **Member**: whose rights the assistant reads with (an active
+  Administrator or Editor). It cannot be changed afterwards.
+- **Label**: to recognise the key, e.g. « Claude Code — MacBook ».
+- **Expires**: 30 days by default, at most 90 days after creation.
+- One box per tool, all on: uncheck what this assistant should not read.
+- Tick **Enable API Key**: the key appears. **Copy it now** and give it to the
+  member through the password manager: it is not shown again.
+
+Creation and deletion are in the activity log (`mcp-key-created`,
+`mcp-key-revoked`), without the label. The list shows each key's last use.
+
+### 10.3 Connect Claude Code
+
+On the member's machine, with their key and the two values of 10.1 step 2:
+
+```bash
+claude mcp add --transport http trefle https://CMS_HOSTNAME/api/mcp --header "Authorization: Bearer PASTE_THE_KEY" --header "CF-Access-Client-Id: PASTE_THE_ID" --header "CF-Access-Client-Secret: PASTE_THE_SECRET"
+```
+
+Then, in Claude Code, `/mcp` shows `trefle` connected. Without the two
+`CF-Access-*` headers Cloudflare refuses the call before Trefle.
+
+### 10.4 Let an assistant write (026-mcp-draft-writes)
+
+Reading needs nothing more. Writing needs a **write window**: a member opens
+one for one of their own keys, with their second-factor code, for 1, 4 or 8
+hours. Without an open window every write is refused; the assistant can ask
+`trefle_write_status` where it stands.
+
+- **Open**: the member, in **Settings → Assistant access**: choose the key and
+  the duration, type the current code of the authenticator app, **Open**. A
+  code opens one window only (wait for the next code to open another). Wrong
+  codes count towards the sign-in lock.
+- **What the assistant can do in it**: create and change draft articles (from
+  Markdown), set SEO fields (title, description, image), change the texts of
+  a page, propose redirects. Drafts change at once. Anything already **live**
+  (a published page or article) and every new redirect waits as a **pending
+  change**: nothing changes on the sites until a member applies it.
+- **Writes per window**: 200 by default. To change it, set
+  `MCP_WINDOW_MAX_WRITES` (a whole number ≥ 1) in the VPS `infra/.env` and
+  recreate `cms`:
+
+```bash
+cd ~/trefle && $COMPOSE up -d --force-recreate cms
+```
+
+- **Close**: the window ends by itself at its end time or at its last write.
+  The member closes it earlier with **Close** on the same screen;
+  Administrators see every open window there and can close any. Revoking the
+  key (10.5), deactivating the member or resetting their second factor (8.3)
+  closes it too.
+- **Review the pending changes**: **Contents → Assistant changes**. Each one
+  shows the item, the current value and the proposed one. **Apply** (it goes
+  live at once) or **Discard**. A field changed in the admin since the
+  assistant wrote it is flagged and must be ticked to be replaced. A page
+  never saved in the editor must be opened and saved once before its texts
+  can be applied. Unpublishing or deleting the item discards its pending
+  change. A published item changed by an assistant says so (« Last change by
+  the assistant ») in its edit screen.
+- **Activity log**: windows opened and closed, every write, every apply and
+  discard, with the member and the key.
+
+**Writes need the second factor.** With `TOTP_DISABLED=1` (the 019 rollback,
+8.4) no window can open: assistants go back to read-only until the second
+factor is back on.
+
+### 10.5 Revoke
+
+- **One key**: delete it in Settings → AI access keys (or untick **Enable API
+  Key**). The next call is refused.
+- **A member leaves**: deactivate them (8.6): every key of theirs is refused
+  at once; removing the member deletes their keys.
+- **Every assistant at once**: the switch below.
+- **The `trefle-mcp` secret leaked**: delete `trefle-mcp` in Zero Trust →
+  Access controls → Service credentials, run `apply.sh --sync-members` (a new
+  token, new values printed), and give the members the new values.
+
+### 10.6 Switch it off (rollback)
+
+On the VPS, empty `MCP_ENABLED` in `infra/.env` and recreate `cms`
+(`/api/mcp` answers `404`; keys are kept, unused):
+
+```bash
+cd ~/trefle && $COMPOSE up -d --force-recreate cms
+```
+
+Then, from your machine, empty `MCP_ENABLED` in `infra/cloudflare/secret.env`
+and run `apply.sh --sync-members`: the token leaves the Access policy, so
+assistants stop at Cloudflare (the token itself is kept for a later switch-on).
+
+```bash
+infra/cloudflare/apply.sh --sync-members
+```
+
+Going back further (`release.sh --rollback` to the previous tag) is not needed
+to switch it off; if done, the key tables stay in the database, unused.

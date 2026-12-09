@@ -1,6 +1,6 @@
 "use client";
 
-import type { Component as GjsComponent, Editor as GjsEditor } from "grapesjs";
+import type { Editor as GjsEditor } from "grapesjs";
 import type { JSONFieldClientComponent } from "payload";
 
 import { useAuth, useField, useForm, useFormFields } from "@payloadcms/ui";
@@ -10,7 +10,6 @@ import React from "react";
 
 import "grapesjs/dist/css/grapes.min.css";
 import "./editor.css";
-import { CAROUSEL_TYPES } from "@trefle/grapesjs-page-import/carousel";
 import { CAROUSEL_LABELS_FR, trefleLayoutPlugin } from "@trefle/grapesjs-page-import/plugin";
 import type { AdminKey } from "../../i18n";
 import { useAdminText } from "../../i18n/useAdminText";
@@ -20,6 +19,7 @@ import { applyMediaAliases, fetchMediaAliases } from "./mediaAliases";
 import { registerCodeView } from "./codeView";
 import { registerCustomCode, type CustomCodeHooks, type CustomCodeRow } from "./customCodeBlock";
 import { exportHtml } from "./exportHtml";
+import { LEAD_FORM_BLOCK_ID, leadFormType } from "./leadFormType";
 
 /**
  * GrapesJS block editor (T031) — bound to `builder.projectData`.
@@ -59,36 +59,10 @@ const uploadEventFiles = (e: unknown): File[] => {
 // Dropping the "Formulaire (lead)" block seeds a required email field into
 // `form.fields` (the real fields live there, not in GrapesJS) when the page
 // doesn't have one yet — the publish guard requires exactly one email field.
-const LEAD_FORM_BLOCK_ID = "lead-form";
 const gjsBlockId = (block: unknown): unknown =>
   (block as { get?: (k: string) => unknown; id?: unknown } | undefined)?.get?.("id") ??
   (block as { id?: unknown } | undefined)?.id;
 const cell = (v: string | boolean) => ({ value: v, initialValue: v, valid: true });
-
-// 014-custom-code-editing (FR-010) — the lead-form placeholder as a real
-// component type, recognised by its marker. Pages saved as projectData keep
-// the block's own `droppable`/`editable` flags, but HTML re-parsed from the
-// « Code » view (or any HTML import) would otherwise come back as a plain,
-// droppable, editable div — letting blocks be nested in the form slot.
-// 016-carousel-block (FR-007) — never inside a carousel slide, however deep:
-// the form must stay visible without interaction (the publish guard enforces it).
-const inCarouselSlide = (target: GjsComponent) =>
-  target.is(CAROUSEL_TYPES.slide) || Boolean(target.closestType(CAROUSEL_TYPES.slide));
-const leadFormType = (editor: GjsEditor) => {
-  if (editor.Components.getType(LEAD_FORM_BLOCK_ID)) return; // hot reload
-  editor.Components.addType(LEAD_FORM_BLOCK_ID, {
-    isComponent: (el: HTMLElement) =>
-      typeof el.getAttribute === "function" && el.getAttribute("data-block") === LEAD_FORM_BLOCK_ID,
-    model: {
-      defaults: {
-        name: "Formulaire (lead)",
-        droppable: false,
-        editable: false,
-        draggable: (_self: GjsComponent, target: GjsComponent) => !inCarouselSlide(target),
-      },
-    },
-  });
-};
 
 type GjsWithStyles = {
   StyleManager?: {

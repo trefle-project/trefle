@@ -25,7 +25,7 @@ Cloudflare does) and `origin-access.md` (what the origin accepts). Decisions:
 | `add-client-domain.sh` | A client `www.` host through Cloudflare for SaaS; prints the two records the client adds and the registrar forwarding. |
 | `redirect-zone.sh` | 024: a zone of our account whose root and `www.` host only redirect (301, path and query kept) to a Trefle host — a client root the registrar can't forward properly, or an alias domain. Proxied placeholder records for the redirected hosts; MX/TXT untouched. `--dry-run`. |
 | `purge-media.sh` | Image take-down: purge an asset key by URL and the image host by hostname. |
-| `access/application.json`, `access/policies.json` | 019: the Cloudflare Access application over the internal hosts and its two policies (members, automation). |
+| `access/application.json`, `access/policies.json` | 019: the Cloudflare Access application over the internal hosts and its two policies (members, automation: `trefle-apply`, and `trefle-mcp` while `MCP_ENABLED=1`). |
 | `access.sh` | 019: applies them and syncs the member list from the CMS. Run by `apply.sh`, or alone with `apply.sh --sync-members`. |
 | `lib.sh` | Shared helpers (value lookup, API calls). |
 | `secret.env` | **git-crypt**. Production values for these scripts (copy `secret.env.example`). |
@@ -49,6 +49,7 @@ Cloudflare does) and `origin-access.md` (what the origin accepts). Decisions:
 | `ACCESS_SERVICE_TOKEN_ID`, `ACCESS_SERVICE_TOKEN_SECRET` | `secret.env` — **never on the VPS** | the `trefle-apply` service token, printed once by `access.sh` |
 | `EDGE_SYNC_SECRET` | `secret.env` **and** VPS `infra/.env` (cms) | `openssl rand -hex 32`; same value in both |
 | `ACCESS_ENABLED` | `secret.env` or the command line | `0` deletes the Access application (rollback); unset = applied |
+| `MCP_ENABLED` | `secret.env` **and** VPS `infra/.env` (cms) | 025: `1` = `access.sh` creates the `trefle-mcp` service token and lets it through; anything else = left out of the policies |
 
 Scripts read each value from the environment, then `secret.env`, then
 `infra/.env`. They need `bash`, `curl`, `jq`, `openssl`.
@@ -156,6 +157,19 @@ without a valid Access token for this application (`401`). So, from then on:
 **The service token expires after a year** (`access.sh` prints the date at
 every run). To renew it: delete `trefle-apply` in Zero Trust → Access controls
 → Service credentials, then run `--sync-members` twice as on the first run.
+
+**AI assistants (025-mcp-read-access, research R10)**: with `MCP_ENABLED=1`
+in `secret.env`, `access.sh` also creates a second service token,
+`trefle-mcp` (one year), and adds it to the `trefle-automation` policy. It
+prints its two values once, as the `CF-Access-Client-Id` and
+`CF-Access-Client-Secret` headers the assistant sends with its access key
+(deploy README « AI access (MCP) »). Keep them in a password manager, not in
+`secret.env`: this script never needs the secret. Every run prints the
+token's expiry. Setting `MCP_ENABLED` back to empty and running
+`--sync-members` takes the token out of the policy (the assistants stop at
+Cloudflare) without deleting it. To renew it, or if its secret leaks: delete
+`trefle-mcp` in Zero Trust → Access controls → Service credentials, run
+`--sync-members`, and give the assistants the new values.
 
 ## Switch order (research R18)
 

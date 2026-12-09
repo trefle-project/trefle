@@ -114,7 +114,8 @@ test("a member enrols at first login, then signs in with a code; a password alon
     await expect(second).toHaveURL(/verify-totp/);
 
     // --- the right one reaches the dashboard ---
-    await second.reload({ waitUntil: "domcontentloaded" });
+    // "networkidle": typing before the reloaded form is hydrated loses the code.
+    await second.reload({ waitUntil: "networkidle" });
     await typeCode(second, code(secret));
     await expect(second).not.toHaveURL(/verify-totp/, { timeout: 30_000 });
     await expect(second.getByRole("link", { name: /^pages$/i })).toBeVisible({ timeout: 30_000 });

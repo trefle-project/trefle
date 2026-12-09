@@ -14,9 +14,13 @@
 # Sequence (each run):
 #   1. the `trefle-apply` service token — created on the first run, which then
 #      stops: Cloudflare shows its secret only once, save it in secret.env;
+#      with MCP_ENABLED=1 (025), also the `trefle-mcp` token, the AI
+#      assistants' way past Access — created once, its two values printed for
+#      the assistant's settings (this script never needs its secret);
 #   2. GET https://$CMS_HOSTNAME/api/edge-access (EDGE_SYNC_SECRET + the
 #      service token) → the active members' e-mails; an empty list aborts;
-#   3. the two reusable policies (access/policies.json), then the application
+#   3. the two reusable policies (access/policies.json; trefle-mcp is in
+#      trefle-automation only while MCP_ENABLED=1), then the application
 #      (access/application.json), created or updated by name;
 #   4. POST /api/edge-access/synced with the list applied — the admin's record
 #      of what Cloudflare enforces.
@@ -25,6 +29,7 @@
 # Service Tokens — Edit (and Access: Organizations, Identity Providers, and
 # Groups — Read), CLOUDFLARE_ACCOUNT_ID, the three internal hostnames,
 # EDGE_SYNC_SECRET, and after the first run ACCESS_SERVICE_TOKEN_ID/_SECRET.
+# MCP_ENABLED (environment, secret.env or infra/.env): 1 = the trefle-mcp token.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
@@ -33,6 +38,7 @@ dry=0
 
 APP_NAME="trefle-internal"
 TOKEN_NAME="trefle-apply"
+MCP_TOKEN_NAME="trefle-mcp"
 
 need CMS_HOSTNAME GROWTHBOOK_HOSTNAME GROWTHBOOK_API_HOSTNAME
 [[ "$dry" -eq 1 ]] || need CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
@@ -40,6 +46,17 @@ acct="/accounts/${CLOUDFLARE_ACCOUNT_ID:-dry-run}/access"
 
 # by_name LIST_PATH NAME — the id of the object with that name, or empty.
 by_name() { cf GET "$1" | jq -r --arg n "$2" '[.[]? | select(.name == $n)][0].id // empty'; }
+
+# service_token NAME — the service token with that name (JSON), or empty.
+service_token() { cf GET "$acct/service_tokens" | jq -c --arg n "$1" '[.[]? | select(.name == $n)][0] // empty'; }
+
+# new_service_token NAME — creates it (1 year); prints Cloudflare's answer,
+# the only one that carries the secret.
+new_service_token() { cf POST "$acct/service_tokens" "$(jq -cn --arg n "$1" '{name: $n, duration: "8760h"}')"; }
+
+want MCP_ENABLED
+mcp=0
+[[ "${MCP_ENABLED:-}" == "1" ]] && mcp=1
 
 # --- 0. rollback switch
 if [[ "${ACCESS_ENABLED:-1}" == "0" ]]; then
@@ -54,13 +71,15 @@ fi
 
 if [[ "$dry" -eq 1 ]]; then
   members='["member@example.com"]'; token_uuid="<trefle-apply token id>"; idp_id="<one-time PIN id>"
+  mcp_token_uuid=""
+  [[ "$mcp" -eq 1 ]] && mcp_token_uuid="<trefle-mcp token id>"
 else
   need EDGE_SYNC_SECRET
 
   # --- 1. service token
-  token="$(cf GET "$acct/service_tokens" | jq -c --arg n "$TOKEN_NAME" '[.[]? | select(.name == $n)][0] // empty')"
+  token="$(service_token "$TOKEN_NAME")"
   if [[ -z "$token" ]]; then
-    created="$(cf POST "$acct/service_tokens" "$(jq -cn --arg n "$TOKEN_NAME" '{name: $n, duration: "8760h"}')")"
+    created="$(new_service_token "$TOKEN_NAME")"
     cat <<EOF
 Access: service token $TOKEN_NAME CREATED. Cloudflare shows its secret only now.
 Add these two lines to infra/cloudflare/secret.env, then run the same command again:
@@ -79,6 +98,29 @@ EOF
   token_uuid="$(jq -r '.id' <<<"$token")"
   expires="$(jq -r '.expires_at // empty' <<<"$token")"
   echo "Access: service token $TOKEN_NAME present (expires ${expires:-never})."
+
+  # --- 1b. the AI assistants' service token (025-mcp-read-access, research R10)
+  mcp_token_uuid=""
+  if [[ "$mcp" -eq 1 ]]; then
+    mcp_token="$(service_token "$MCP_TOKEN_NAME")"
+    if [[ -z "$mcp_token" ]]; then
+      mcp_token="$(new_service_token "$MCP_TOKEN_NAME")"
+      cat <<EOF
+Access: service token $MCP_TOKEN_NAME CREATED. Cloudflare shows its secret only now.
+Keep these two values for the AI assistant's settings (the CF-Access-Client-Id
+and CF-Access-Client-Secret headers, deploy README « AI access (MCP) »), in a
+password manager. This script does not need them:
+
+CF-Access-Client-Id: $(jq -r '.client_id' <<<"$mcp_token")
+CF-Access-Client-Secret: $(jq -r '.client_secret' <<<"$mcp_token")
+
+EOF
+    fi
+    mcp_token_uuid="$(jq -r '.id' <<<"$mcp_token")"
+    echo "Access: service token $MCP_TOKEN_NAME present (expires $(jq -r '.expires_at // "never"' <<<"$mcp_token")), allowed through."
+  else
+    echo "Access: MCP_ENABLED is not 1 — no $MCP_TOKEN_NAME token in the policies."
+  fi
 
   # --- 2. members, from the CMS (through Access once the application exists)
   out="$(curl -sS --max-time 20 -w '\n%{http_code}' "https://$CMS_HOSTNAME/api/edge-access" \
@@ -104,10 +146,14 @@ while IFS= read -r policy; do
   if [[ -n "$id" ]]; then cf PUT "$acct/policies/$id" "$policy" >/dev/null; else id="$(cf POST "$acct/policies" "$policy" | jq -r '.id')"; fi
   policy_ids+=("$id")
   echo "Access: policy $name applied."
-done < <(jq -c --argjson members "$members" --arg token "$token_uuid" '
-  .policies[] | walk(
+done < <(jq -c --argjson members "$members" --arg token "$token_uuid" --arg mcp "$mcp_token_uuid" '
+  .policies[]
+  | if $mcp == "" and (.include | type) == "array"
+    then .include |= map(select(.service_token.token_id? != "{{MCP_SERVICE_TOKEN_ID}}")) else . end
+  | walk(
     if . == "{{MEMBERS}}" then ($members | map({email: {email: .}}))
-    elif . == "{{SERVICE_TOKEN_ID}}" then $token else . end)' "$CF_DIR/access/policies.json")
+    elif . == "{{SERVICE_TOKEN_ID}}" then $token
+    elif . == "{{MCP_SERVICE_TOKEN_ID}}" then $mcp else . end)' "$CF_DIR/access/policies.json")
 
 ids="$(printf '%s\n' "${policy_ids[@]}" | jq -R . | jq -sc .)"
 app="$(jq -c --arg cms "$CMS_HOSTNAME" --arg gb "$GROWTHBOOK_HOSTNAME" --arg gbapi "$GROWTHBOOK_API_HOSTNAME" \

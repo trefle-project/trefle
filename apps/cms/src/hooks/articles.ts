@@ -3,13 +3,15 @@ import { ValidationError } from "payload";
 
 import { articleBodyToHtml } from "../fields/article-body";
 import { articlePath, nextFreeSlug, slugify } from "../lib/blog/path";
+import { ensureEmbedPosters } from "../lib/blog/video-posters";
 import { revalidateTags } from "./revalidate";
 
 /**
  * 024-blog — the article hooks (research R2, R3, R6):
  * - `articleBeforeChange`: slug from the title when empty, `path` from the
  *   publication date in the blog's time zone (same-day clash → `-2`), refuses
- *   a path a page of the domain already uses, renders `bodyHtml`;
+ *   a path a page of the domain already uses, stores the YouTube thumbnails
+ *   (T072), renders `bodyHtml`;
  * - `articleRedirectOnMove`: a published article whose path changed leaves a
  *   permanent redirect old → new, and redirects pointing at the old path are
  *   moved along (no chains);
@@ -85,7 +87,11 @@ export const articleBeforeChange: CollectionBeforeChangeHook = async ({ data, or
     data.path = null;
   }
 
-  if ("body" in data) data.bodyHtml = await articleBodyToHtml(data.body, req.payload, req);
+  if ("body" in data) {
+    // T072 — YouTube thumbnails fetched once and stored with us, before the HTML that shows them.
+    data.body = await ensureEmbedPosters(data.body, req.payload);
+    data.bodyHtml = await articleBodyToHtml(data.body, req.payload, req);
+  }
   return data;
 };
 

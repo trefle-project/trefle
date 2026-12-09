@@ -1,5 +1,6 @@
 import type { Payload, PayloadRequest } from "payload";
 
+import { closeWindows } from "../mcp/window";
 import { writeActivity } from "./activity";
 
 const TOTP_ATTEMPTS = "totp-attempts";
@@ -31,6 +32,14 @@ export async function resetTotp(
       id: String(userId),
       data: { attempts: 0, lockUntil: null },
     });
+  }
+  // 026-mcp-draft-writes (FR-005) — a reset second factor closes the member's
+  // write windows. Best effort: this is the emergency path (SSH script too),
+  // it must not fail because of MCP.
+  try {
+    await closeWindows(payload, { member: { equals: Number(userId) } }, "totp-reset", { closedBy: opts.actor ?? null });
+  } catch (err) {
+    payload.logger?.warn?.(`[mcp] write windows of member ${userId} not closed after the TOTP reset: ${String(err)}`);
   }
   await writeActivity(payload, {
     type: "totp-reset",

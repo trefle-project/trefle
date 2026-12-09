@@ -10,6 +10,14 @@ beforeAll(() => {
 // Imported after env is set (module reads secrets lazily, but keep it explicit).
 const tokens = () => import("../src/lib/tokens.js");
 
+// Alter the FIRST character of the signature: its 6 bits all count. The last
+// character of a 32-byte base64url signature carries 2 ignored bits, so swapping
+// the tail for "xx" left the bytes unchanged about once in 1,000 runs (flaky CI).
+const tamper = (t: string): string => {
+  const i = t.lastIndexOf(".") + 1;
+  return `${t.slice(0, i)}${t[i] === "A" ? "B" : "A"}${t.slice(i + 1)}`;
+};
+
 describe("form token", () => {
   it("round-trips a fresh token outside the timing window", async () => {
     const { signFormToken, verifyFormToken } = await tokens();
@@ -21,7 +29,7 @@ describe("form token", () => {
   it("rejects a tampered signature", async () => {
     const { signFormToken, verifyFormToken } = await tokens();
     const t = signFormToken("page-1", Date.now() - 5_000);
-    const bad = `${t.slice(0, -2)}xx`;
+    const bad = tamper(t);
     expect(verifyFormToken(bad)).toEqual({ ok: false, reason: "signature" });
   });
 
@@ -38,7 +46,7 @@ describe("form token", () => {
     const body = `12.${issuedAt}.c2FsdA`;
     const t = `${Buffer.from(body).toString("base64url")}.${createHmac("sha256", "test-form-secret").update(body).digest("base64url")}`;
     expect(verifyFormToken(t)).toEqual({ ok: true, payload: { pageId: "12", issuedAt } });
-    expect(verifyFormToken(`${t.slice(0, -2)}xx`)).toEqual({ ok: false, reason: "signature" });
+    expect(verifyFormToken(tamper(t))).toEqual({ ok: false, reason: "signature" });
   });
 
   it("rejects a stale token", async () => {
@@ -76,7 +84,7 @@ describe("confirm token (006-double-optin-email)", () => {
   it("rejects a tampered signature", async () => {
     const { signConfirmToken, verifyConfirmToken } = await tokens();
     const t = signConfirmToken("lead-42");
-    expect(verifyConfirmToken(`${t.slice(0, -2)}xx`)).toEqual({ ok: false });
+    expect(verifyConfirmToken(tamper(t))).toEqual({ ok: false });
   });
 
   it("isn't interchangeable with an unsubscribe token (different secret)", async () => {
@@ -96,7 +104,7 @@ describe("preview token (003-post-launch-improvements, FR-006)", () => {
   it("rejects a tampered signature", async () => {
     const { signPreviewToken, verifyPreviewToken } = await tokens();
     const t = signPreviewToken("42");
-    expect(verifyPreviewToken(`${t.slice(0, -2)}xx`)).toEqual({ ok: false });
+    expect(verifyPreviewToken(tamper(t))).toEqual({ ok: false });
   });
 
   it("accepts a token right at the 24h boundary", async () => {

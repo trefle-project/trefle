@@ -54,6 +54,15 @@ export const ActivityLog: CollectionConfig = {
         "totp-reset",
         "totp-locked",
         "edge-synced",
+        // 025-mcp-read-access
+        "mcp-key-created",
+        "mcp-key-revoked",
+        // 026-mcp-draft-writes
+        "mcp-window-opened",
+        "mcp-window-closed",
+        "mcp-write",
+        "mcp-change-applied",
+        "mcp-change-discarded",
       ],
     },
     {

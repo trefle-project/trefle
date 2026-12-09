@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const revalidateTags = vi.fn(async () => {});
 vi.mock("../src/hooks/revalidate", () => ({ revalidateTags }));
+// T072 — thumbnails have their own tests (video-posters.test.ts); no network here.
+vi.mock("../src/lib/blog/video-posters", () => ({ ensureEmbedPosters: async (body: unknown) => body }));
 
 const { runBlogImport, wpPath } = await import("../src/jobs/blogImport");
 const { articleBeforeChange } = await import("../src/hooks/articles");
@@ -104,6 +106,25 @@ describe("runBlogImport", () => {
     expect(media.every((m) => m.mimeType === "audio/mpeg" || m.mimeType === "image/webp")).toBe(true);
     expect(new Set(downloads).size).toBe(downloads.length);
     expect(report().missingImages).toEqual([{ wpId: "318", title: "Lensois en 1998", src: expect.stringContaining("montage-chti-1998.jpg"), reason: "unreachable" }]);
+  });
+
+  it("gives every call its own context (the storage plugin keeps per-upload state in it)", async () => {
+    // 2026-11-30: one shared context object made parallel media uploads skip each other.
+    const contexts: unknown[] = [];
+    for (const op of ["create", "update", "find", "findByID"] as const) {
+      const target = payload as unknown as Record<string, (args: { context?: unknown }) => unknown>;
+      const original = target[op]!;
+      target[op] = (args) => {
+        // Calls without a context come from the hooks under test, not from the job.
+        if (args.context !== undefined) contexts.push(args.context);
+        return original(args);
+      };
+    }
+    await run();
+    expect(payload.db.media!.length).toBeGreaterThan(1);
+    expect(contexts.length).toBeGreaterThan(1);
+    expect(new Set(contexts).size).toBe(contexts.length);
+    expect(contexts.every((c) => (c as { skipRevalidate?: boolean }).skipRevalidate === true)).toBe(true);
   });
 
   it("creates the WordPress redirects", async () => {

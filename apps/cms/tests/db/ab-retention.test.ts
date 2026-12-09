@@ -17,6 +17,9 @@ beforeAll(async () => {
     await query(`CREATE TABLE ${schema}.experiments (id serial PRIMARY KEY, growthbook_experiment_key varchar, status varchar, ended_at timestamptz, analysis jsonb)`);
     await query(`CREATE TABLE ${schema}.ab_exposures (id serial PRIMARY KEY, visitor_id varchar, experiment_key varchar)`);
     await query(`CREATE TABLE ${schema}.ab_conversions (id serial PRIMARY KEY, visitor_id varchar, experiment_key varchar)`);
+    // 026 — the sweep also cleans the MCP write windows and assistant changes.
+    await query(`CREATE TABLE ${schema}.mcp_write_windows (LIKE public.mcp_write_windows INCLUDING ALL)`);
+    await query(`CREATE TABLE ${schema}.mcp_pending_changes (LIKE public.mcp_pending_changes INCLUDING ALL)`);
   });
   await db.query(
     `INSERT INTO experiments (growthbook_experiment_key, status, ended_at, analysis) VALUES

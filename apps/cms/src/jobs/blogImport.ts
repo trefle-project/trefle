@@ -105,7 +105,18 @@ class Cancelled extends Error {}
 
 export async function runBlogImport(payload: Payload, importId: number, deps: BlogImportDeps = defaultDeps): Promise<void> {
   // Everything created here is a draft or only matters once published: « Publish all » revalidates.
-  const common = { overrideAccess: true, depth: 0, context: { skipRevalidate: true } } as const;
+  // `context` is a getter: every call spreading `common` gets its OWN object. Payload uses
+  // the given context as `req.context` by reference, and the cloud-storage plugin keeps
+  // per-upload state in it (`_payloadCloudStorage`, `skipCloudStorage` while it saves the
+  // document again). One shared object let the media created in parallel see another
+  // upload's flag and skip their own: 46 of 47 files never reached the bucket (prod, 2026-11-30).
+  const common = {
+    overrideAccess: true as const,
+    depth: 0,
+    get context() {
+      return { skipRevalidate: true };
+    },
+  };
   const doc = (await payload.findByID({ collection: "blog-imports", id: importId, ...common })) as unknown as {
     id: number;
     domain: Ref;

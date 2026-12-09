@@ -6,4 +6,4 @@
 # - the local dev Garage stand-in, pinned on purpose (production reads its own
 #   values from infra/.env):
 /repo/infra/docker-compose.override.yml:generic-api-key:17
-/repo/infra/docker-compose.override.yml:generic-api-key:152
+/repo/infra/docker-compose.override.yml:generic-api-key:155

@@ -3,7 +3,9 @@ import type { CollectionConfig } from "payload";
 import { isAdminOrEditor, publishedOnly } from "../access";
 import { articleBodyEditor } from "../fields/article-body";
 import { articleBeforeChange, articleRedirectOnMove, articleRedirectsOnDelete, articleRevalidate, articleRevalidateOnDelete } from "../hooks/articles";
+import { discardPendingOnDelete, discardPendingOnUnpublish } from "../hooks/mcp-pending-target";
 import { SLUG_RE } from "../lib/blog/path";
+import { mcpLastChangeField, mcpNoticeField } from "../mcp/last-change";
 
 /**
  * 024-blog (data-model.md) — a dated article of one domain's blog, public at
@@ -34,7 +36,8 @@ export const Articles: CollectionConfig = {
   ],
   hooks: {
     beforeChange: [articleBeforeChange],
-    afterChange: [articleRedirectOnMove, articleRevalidate],
+    afterChange: [articleRedirectOnMove, articleRevalidate, discardPendingOnUnpublish("articles")],
+    beforeDelete: [discardPendingOnDelete("articles")],
     afterDelete: [articleRedirectsOnDelete, articleRevalidateOnDelete],
   },
   fields: [
@@ -161,5 +164,8 @@ export const Articles: CollectionConfig = {
         { name: "url", type: "text" },
       ],
     },
+    // 026-mcp-draft-writes (FR-022)
+    mcpLastChangeField,
+    mcpNoticeField,
   ],
 };

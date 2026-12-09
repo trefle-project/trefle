@@ -7,6 +7,8 @@ import { isValidZone } from "../lib/admin-time";
 import { adminLanguageOnChange, adminLanguageOnLogin, adminLanguageOnLogout } from "../hooks/users-admin-language";
 import { usersActivity, usersActivityOnDelete } from "../hooks/users-activity";
 import { usersActivateOnLogin, usersSendInvite } from "../hooks/users-invite";
+import { revokeMemberKeys } from "../hooks/users-mcp-keys";
+import { closeWindowsOnMemberChange, closeWindowsOnMemberDelete } from "../hooks/mcp-window-close";
 import { lastAdminGuardBeforeChange, lastAdminGuardBeforeDelete } from "../hooks/users-last-admin";
 import { sameInBoth } from "../i18n";
 
@@ -63,8 +65,10 @@ export const Users: CollectionConfig = {
   endpoints: [resetTotpEndpoint],
   hooks: {
     beforeChange: [lastAdminGuardBeforeChange],
-    beforeDelete: [lastAdminGuardBeforeDelete],
-    afterChange: [usersSendInvite, usersActivity, adminLanguageOnChange],
+    // 025: revoke the member's AI access keys once the deletion is allowed.
+    beforeDelete: [lastAdminGuardBeforeDelete, closeWindowsOnMemberDelete, revokeMemberKeys],
+    // 026: a deactivated member or a role change closes their write windows.
+    afterChange: [usersSendInvite, usersActivity, adminLanguageOnChange, closeWindowsOnMemberChange],
     afterLogin: [usersActivateOnLogin, adminLanguageOnLogin],
     // 023-admin-i18n (US2) — the member's admin language as Payload's cookie.
     afterLogout: [adminLanguageOnLogout],

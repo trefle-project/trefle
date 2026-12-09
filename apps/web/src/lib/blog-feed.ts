@@ -102,16 +102,20 @@ export function articleLastModified(a: { publishedAt: string; updatedAt: string;
   return updated > published ? a.updatedAt : a.publishedAt;
 }
 
-/** The first YouTube video of an article body (its click-to-load placeholder), with its thumbnail. */
+/**
+ * The first YouTube video of an article body (its click-to-load placeholder),
+ * with its thumbnail: our stored copy when the article has one (T072), else YouTube's.
+ */
 export function articleYouTube(html: string): { id: string; embedUrl: string; watchUrl: string; thumbnailUrl: string } | null {
-  const m = html.match(/<figure class="trefle-embed" data-provider="youtube" data-src="https:\/\/www\.youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{11})"/);
+  const m = html.match(/<figure class="trefle-embed" data-provider="youtube" data-src="https:\/\/www\.youtube-nocookie\.com\/embed\/([A-Za-z0-9_-]{11})">(?:<img class="trefle-embed-poster" src="([^"]+)")?/);
   if (!m) return null;
   const id = m[1]!;
+  const poster = m[2]?.replace(/&amp;/g, "&");
   return {
     id,
     embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
     watchUrl: `https://www.youtube.com/watch?v=${id}`,
-    thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+    thumbnailUrl: poster || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
   };
 }
 

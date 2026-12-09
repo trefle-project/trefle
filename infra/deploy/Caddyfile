@@ -137,7 +137,11 @@
 	import origin_tls_aop
 	import access_jwt
 	encode zstd gzip
-	reverse_proxy cms:3000
+	# 025-mcp-read-access: the CMS counts refused AI access keys per address
+	# (X-Real-IP); set it here so a caller cannot send its own.
+	reverse_proxy cms:3000 {
+		header_up X-Real-IP {client_ip}
+	}
 }
 
 {$WEB_HOSTNAMES} {
