@@ -18,6 +18,19 @@ need() {
   done
 }
 
+# want NAME… — like need, but an unset value is not an error.
+want() {
+  local name value file
+  for name in "$@"; do
+    for file in "$CF_DIR/secret.env" "$INFRA_DIR/.env"; do
+      [[ -n "${!name:-}" || ! -f "$file" ]] && continue
+      value="$(grep -E "^${name}=" "$file" | tail -1 | cut -d= -f2- || true)"
+      [[ -n "$value" ]] && export "$name=$value"
+    done
+  done
+  return 0
+}
+
 # cf METHOD PATH [JSON] — Cloudflare API v4 with CLOUDFLARE_API_TOKEN; prints
 # `.result`, exits with Cloudflare's errors on failure.
 cf() {

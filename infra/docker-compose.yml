@@ -87,6 +87,12 @@ services:
       # 019-admin-access — shared with infra/cloudflare/secret.env: apply.sh
       # reads the member list with it (GET /api/edge-access). Empty = 503.
       EDGE_SYNC_SECRET: ${EDGE_SYNC_SECRET:-}
+      # 025-mcp-read-access — `1` opens /api/mcp (read-only access for
+      # members' AI assistants, with keys from Settings → AI access keys).
+      # Anything else, or empty = off: 404, key screen hidden.
+      MCP_ENABLED: ${MCP_ENABLED:-}
+      # 026-mcp-draft-writes — writes allowed per write window; empty = 200.
+      MCP_WINDOW_MAX_WRITES: ${MCP_WINDOW_MAX_WRITES:-}
       # 018-ab-significance — GrowthBook analysis (empty key = off) and the
       # password the migration gives the read-only role growthbook_reader.
       GROWTHBOOK_API_URL: ${GROWTHBOOK_API_URL:-http://growthbook:3100/api}
@@ -206,11 +212,11 @@ services:
   # shared with `cms`, and it publishes no port. The CMS drives it over
   # WebSocket with playwright-core, whose version MUST equal this tag.
   browser:
-    image: mcr.microsoft.com/playwright:v1.64.1-noble
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
     restart: unless-stopped
     user: pwuser
     init: true
-    command: ["npx", "-y", "playwright@1.64.1", "run-server", "--port", "3100", "--host", "0.0.0.0"]
+    command: ["npx", "-y", "playwright@1.65.2", "run-server", "--port", "3100", "--host", "0.0.0.0"]
     mem_limit: 1g
     networks:
       - browser

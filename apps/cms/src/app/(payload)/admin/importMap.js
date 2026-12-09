@@ -40,6 +40,7 @@ import { default as default_7ab5bb23e4fabd69d593880660946380 } from '@/component
 import { default as default_e796bcc2302509c0a0b711743374bc92 } from '@/components/PublishedUrl'
 import { default as default_835b0ec30a05a85c0ca54af4bbae445f } from '@/fields/grapesjs/Editor.client'
 import { default as default_bf9d02476c67ab1f4b735a44ea95c73d } from '@/components/ScriptsConsentWarning.client'
+import { default as default_9e94709e926656e1898afc940694ee1b } from '@/components/McpNotice'
 import { default as default_d8f9ab00a50547d060ddd9f81db21575 } from '@/components/PageWizardBootstrap'
 import { default as default_dba8aa79bebeab911d9046589b4593e3 } from '@/components/PageExperimentsTab'
 import { default as default_8ba87fa82488ac355da53b7c63bd9e31 } from '@/components/PageCreateWizard'
@@ -59,19 +60,19 @@ import { default as default_bdd7143df751dafbb6e21ea80006f40c } from '@/component
 import { AvatarCell as AvatarCell_a03f606d443bbc9a2e1a9d67098789ed } from '@/components/Avatar.client'
 import { default as default_f9653c8f1f230449b0bcf71a2b1df051 } from '@/components/AdminLanguageRefresh.client'
 import { default as default_826992b9c66a7212a82512df2b3b49df } from '@/components/ResetTotpButton.client'
-import { TOTPField as TOTPField_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { ActorCell as ActorCell_a03f606d443bbc9a2e1a9d67098789ed } from '@/components/Avatar.client'
+import { default as default_8edd5a17dd69ea80ab7655495e304555 } from '@/components/McpWindowsView'
+import { default as default_5e22a36e2a38343eeeea920725d0b5e0 } from '@/components/PendingChangeReview'
+import { ChangedFieldsCell as ChangedFieldsCell_5e22a36e2a38343eeeea920725d0b5e0 } from '@/components/PendingChangeReview'
 import { OperatorLegalStatus as OperatorLegalStatus_078caf13fb5d15306411a7442afef1cd } from '@/components/LegalCompleteness'
 import { default as default_a03f606d443bbc9a2e1a9d67098789ed } from '@/components/Avatar.client'
 import { default as default_efe94726971f6cc10eb83652d93b0e85 } from '@/components/EdgeDriftBanner'
 import { default as default_fe9ca0c9b67829fe284b73bb77968447 } from '@/components/Icon'
 import { default as default_2b7e2e151f989fb419ce3009e56b903e } from '@/components/Logo'
+import { default as default_dba9d860a27cf0ac4f1667f99d851304 } from '@/components/McpPendingNavCount.client'
 import { default as default_5969575dda86b92348559e043baace50 } from '@/components/NavResize.client'
 import { default as default_90ee9085895ad4802b216153603cc8ef } from '@/components/AdminTimezone'
 import { default as default_ec3be9943b4836bdfa9794ab59f95270 } from '@/components/AdminChrome'
-import { TOTPProvider as TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
-import { TOTPSetup as TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
-import { TOTPVerify as TOTPVerify_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -119,6 +120,7 @@ export const importMap = {
   "@/components/PublishedUrl#default": default_e796bcc2302509c0a0b711743374bc92,
   "@/fields/grapesjs/Editor.client#default": default_835b0ec30a05a85c0ca54af4bbae445f,
   "@/components/ScriptsConsentWarning.client#default": default_bf9d02476c67ab1f4b735a44ea95c73d,
+  "@/components/McpNotice#default": default_9e94709e926656e1898afc940694ee1b,
   "@/components/PageWizardBootstrap#default": default_d8f9ab00a50547d060ddd9f81db21575,
   "@/components/PageExperimentsTab#default": default_dba8aa79bebeab911d9046589b4593e3,
   "@/components/PageCreateWizard#default": default_8ba87fa82488ac355da53b7c63bd9e31,
@@ -138,19 +140,19 @@ export const importMap = {
   "@/components/Avatar.client#AvatarCell": AvatarCell_a03f606d443bbc9a2e1a9d67098789ed,
   "@/components/AdminLanguageRefresh.client#default": default_f9653c8f1f230449b0bcf71a2b1df051,
   "@/components/ResetTotpButton.client#default": default_826992b9c66a7212a82512df2b3b49df,
-  "payload-totp/rsc#TOTPField": TOTPField_4eaf6cb33cfb75be01716613e3c9a512,
   "@/components/Avatar.client#ActorCell": ActorCell_a03f606d443bbc9a2e1a9d67098789ed,
+  "@/components/McpWindowsView#default": default_8edd5a17dd69ea80ab7655495e304555,
+  "@/components/PendingChangeReview#default": default_5e22a36e2a38343eeeea920725d0b5e0,
+  "@/components/PendingChangeReview#ChangedFieldsCell": ChangedFieldsCell_5e22a36e2a38343eeeea920725d0b5e0,
   "@/components/LegalCompleteness#OperatorLegalStatus": OperatorLegalStatus_078caf13fb5d15306411a7442afef1cd,
   "@/components/Avatar.client#default": default_a03f606d443bbc9a2e1a9d67098789ed,
   "@/components/EdgeDriftBanner#default": default_efe94726971f6cc10eb83652d93b0e85,
   "@/components/Icon#default": default_fe9ca0c9b67829fe284b73bb77968447,
   "@/components/Logo#default": default_2b7e2e151f989fb419ce3009e56b903e,
+  "@/components/McpPendingNavCount.client#default": default_dba9d860a27cf0ac4f1667f99d851304,
   "@/components/NavResize.client#default": default_5969575dda86b92348559e043baace50,
   "@/components/AdminTimezone#default": default_90ee9085895ad4802b216153603cc8ef,
   "@/components/AdminChrome#default": default_ec3be9943b4836bdfa9794ab59f95270,
-  "payload-totp/rsc#TOTPProvider": TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512,
-  "payload-totp/rsc#TOTPSetup": TOTPSetup_4eaf6cb33cfb75be01716613e3c9a512,
-  "payload-totp/rsc#TOTPVerify": TOTPVerify_4eaf6cb33cfb75be01716613e3c9a512,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

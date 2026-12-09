@@ -1,6 +1,7 @@
 import type { Payload } from "payload";
 import { sql } from "@payloadcms/db-postgres/drizzle";
 
+import { closeExpired } from "../mcp/window";
 import { writeActivity } from "./activity";
 import { eraseLeadPersonalData } from "./erase";
 import { drizzleOf, HOURLY_KEEP_DAYS } from "./page-stats";
@@ -24,6 +25,10 @@ export interface RetentionResult {
   abConversionsDeleted: number;
   /** 022-ux-improvement — hourly page counters removed (older than 90 days). */
   hourlyStatsDeleted: number;
+  /** 026-mcp-draft-writes — expired write windows closed (logged), old windows and decided changes removed. */
+  mcpWindowsExpired: number;
+  mcpWindowsDeleted: number;
+  mcpChangesDeleted: number;
 }
 
 /** 018-ab-significance, FR-007 — per-visitor A/B data outlives its test by 30 days. */
@@ -102,6 +107,13 @@ export async function runRetentionSweep(
   const hourlyCutoff = new Date(Date.now() - HOURLY_KEEP_DAYS * 24 * 60 * 60 * 1000).toISOString();
   const hourly = await db.execute(sql`DELETE FROM page_stats_hourly WHERE hour < ${hourlyCutoff} RETURNING id`);
 
+  // 026-mcp-draft-writes (research R10) — windows past their end are closed
+  // (and logged) even when nobody used their key since; windows and applied
+  // or discarded assistant changes are kept as long as leads, then removed.
+  const mcpWindowsExpired = await closeExpired(payload);
+  const mcpWindows = await db.execute(sql`DELETE FROM mcp_write_windows WHERE closed_at IS NOT NULL AND ends_at < ${cutoffIso} RETURNING id`);
+  const mcpChanges = await db.execute(sql`DELETE FROM mcp_pending_changes WHERE state <> 'pending' AND decided_at < ${cutoffIso} RETURNING id`);
+
   return {
     cutoff: cutoffIso,
     erased,
@@ -109,5 +121,8 @@ export async function runRetentionSweep(
     abExposuresDeleted: exposures.rows.length,
     abConversionsDeleted: conversions.rows.length,
     hourlyStatsDeleted: hourly.rows.length,
+    mcpWindowsExpired,
+    mcpWindowsDeleted: mcpWindows.rows.length,
+    mcpChangesDeleted: mcpChanges.rows.length,
   };
 }

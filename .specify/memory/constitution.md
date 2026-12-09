@@ -1,24 +1,22 @@
 <!--
 Sync Impact Report
-Version change: 2.2.0 → 2.3.0
-Rationale: 019-admin-access puts the internal hosts (Payload admin, GrowthBook) behind
-Cloudflare Access — an e-mail code for the active members only — and has the reverse proxy
-verify Access's signed token at the origin, replacing the never-filled address list of
-003/017. The admin login gains a second factor. Guidance added; no principle redefined.
-MINOR bump.
+Version change: 2.4.0 → 2.5.0
+Rationale: 026-mcp-draft-writes lets members' AI assistants prepare drafts over MCP inside a
+write window opened with the member's second-factor code; changes to anything live wait for a
+member's review. Two additions recorded under Principle II; no principle redefined. MINOR bump.
 
 Modified:
-  - Architecture — "Edge": internal hosts behind Cloudflare Access, its token verified by the
-    reverse proxy; the Access application and its member sync are code in infra/cloudflare/.
-  - Principle II — `payload-totp` (Payload has no second factor) and the Caddy module
-    `caddy-jwt` (Caddy cannot verify a JWT; covers GrowthBook as well as the admin) recorded
-    as justified additions (specs/019-admin-access/plan.md, Complexity Tracking).
+  - Principle II — `otpauth` as a direct dependency (already installed by `payload-totp`,
+    same exact version 9.5.2; `payload-totp` does not export its code check) and headless
+    GrapesJS on the server (the editor's own export run in a `worker_threads` worker with
+    `jsdom`, both already dependencies, so a server-side text change yields the same HTML
+    the editor would) recorded as justified (specs/026-mcp-draft-writes/plan.md, Complexity
+    Tracking; research R3, R8).
 
-Removed: nothing (the address-list mechanism was configuration, never a constitutional rule).
+Removed: nothing.
 
-Previous amendment (2.1.0 → 2.2.0, 020-edge-html-cache): page HTML cached at the edge,
-personalised per request by the edge Worker; Cloudflare Workers (Paid), Analytics Engine,
-Queues and `wrangler` recorded under Principle II.
+Previous amendment (2.3.0 → 2.4.0, 025-mcp-read-access): `@payloadcms/plugin-mcp` with its
+MCP SDK and `mcp-handler` recorded under Principle II.
 -->
 
 # Trefle Constitution
@@ -70,7 +68,13 @@ Reach for what the stack already gives you before reaching for a package or a be
     (nothing in the stack can personalise a cached page at the edge or count its views
     without per-view work on the VPS), `wrangler` as a dev tool — 020-edge-html-cache;
     `payload-totp` (Payload has no second factor) and the Caddy module `caddy-jwt` (Caddy
-    cannot verify a JWT, and the check must cover GrowthBook too) — 019-admin-access.
+    cannot verify a JWT, and the check must cover GrowthBook too) — 019-admin-access;
+    `@payloadcms/plugin-mcp` with its MCP SDK and `mcp-handler` (Payload has no MCP
+    endpoint; kept on Payload's exact version, the SDK and the plugin's zod pinned by root
+    `overrides`) — 025-mcp-read-access; `otpauth` as a direct dependency (the same exact
+    version `payload-totp` installs; that plugin does not export its code check) and
+    GrapesJS run headless on the server in a worker thread with `jsdom` (a text changed
+    outside the editor must give the editor's own HTML export) — 026-mcp-draft-writes.
 - Keep `next` and `eslint-config-next` on matching versions. Keep Payload's packages on one
   matching version. Pin GrapesJS and its plugins to exact versions.
 
@@ -264,4 +268,4 @@ conflicts with it, this document wins.
 - **Runtime guidance**: Day-to-day contributor and agent guidance lives in `AGENTS.md` /
   `CLAUDE.md` and MUST NOT contradict this constitution.
 
-**Version**: 2.3.0 | **Ratified**: 2026-09-08 | **Last Amended**: 2026-10-16
+**Version**: 2.5.0 | **Ratified**: 2026-09-08 | **Last Amended**: 2026-12-09

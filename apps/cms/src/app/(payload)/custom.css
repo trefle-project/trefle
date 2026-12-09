@@ -200,3 +200,9 @@ body:has(.trefle-wallpaper) .table thead th:last-child {
 .payload-settings__language {
   display: none;
 }
+
+/* 026-mcp-draft-writes — pending assistant changes, next to their menu entry (McpPendingNavCount). */
+a[data-trefle-count]::after {
+  content: " (" attr(data-trefle-count) ")";
+  font-weight: 600;
+}

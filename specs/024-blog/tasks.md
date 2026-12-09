@@ -198,3 +198,7 @@ From a technical SEO audit of the dev blog (user validated items 1–5 on 2026-1
 2. Phase 6 before the DNS switch (feed subscribers, sitemap for Search Console).
 3. Phase 7, release (version/tag on the user's call), then the user runs the switch (T060).
 4. Iteration 2 backlog (spec « Scope »): scheduled publishing, date archives, per-category feeds, category rename redirects, GrapesJS blog layouts.
+
+## Phase 11: Video thumbnails stored with us (added 2026-12-01)
+
+- [x] T072 YouTube thumbnails: the embed block gains **Vignette** (`poster`, upload → media); at article save `ensureEmbedPosters` (`lib/blog/video-posters.ts`) fetches `maxresdefault.jpg` (else `hqdefault.jpg`) once, stores it as `youtube-<id>-<hash8>.webp` (reused by any later article with the same video; a chosen poster is never replaced; a failed fetch keeps the plain button); `bodyHtml` carries `<img class="trefle-embed-poster" alt="">`; the loader puts « Lire » on it (`trefle-embed-cover`), a click on the image plays too; share image and `VideoObject.thumbnailUrl` use our copy. Existing articles: task `video-posters` queued once by migration `024_video_posters_queue` (re-saves the articles still without one, one revalidation). Each media upload gets its own `context` and no `req` (PR #138). Tests: `video-posters.test.ts`, `blog-hooks.test.ts`, `blog-feed.test.ts`

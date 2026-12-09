@@ -7,8 +7,8 @@ const idOf = (v: unknown): string | undefined =>
   v == null ? undefined : typeof v === "object" ? String((v as { id?: unknown }).id) : String(v);
 
 /** A path (`/a/b`) or a WordPress query link (`/?p=123`). */
-const FROM_RE = /^\/(?:[^\s?#]*|\?(?:p|page_id|cat|attachment_id)=\d+)$/;
-const TO_RE = /^\/[^\s#]*$/;
+export const FROM_RE = /^\/(?:[^\s?#]*|\?(?:p|page_id|cat|attachment_id)=\d+)$/;
+export const TO_RE = /^\/[^\s#]*$/;
 
 /**
  * 024-blog (research R6, data-model.md) — an old address on a domain and the

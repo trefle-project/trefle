@@ -829,11 +829,11 @@ l'environnement du cms, « Rafraîchir » affiche leurs verdicts.
 page publique dans le conteneur `browser`, la convertit en blocs de l'éditeur
 avec l'API Claude et range ses images dans la médiathèque.
 
-**Services.** `browser` (`mcr.microsoft.com/playwright:v1.64.1-noble`,
+**Services.** `browser` (`mcr.microsoft.com/playwright:v1.65.2-noble`,
 `playwright run-server` sur le port 3100) démarre avec le `$COMPOSE up -d`
 habituel. Il ne publie aucun port, est sur son propre réseau `browser`
 partagé uniquement avec `cms`, et plafonné à `mem_limit: 1g`. Au premier
-démarrage il télécharge Playwright 1.64.1 depuis npm (quelques secondes).
+démarrage il télécharge Playwright 1.65.2 depuis npm (quelques secondes).
 Mémoire : le navigateur utilise au plus 1 Go des 8 Go du KVM 2, et chaque
 import affiche une page à la fois ; après activation, vérifier avec
 `docker stats --no-stream` pendant un import que l'hôte garde de la marge.
@@ -1246,3 +1246,167 @@ curl -sI https://www.example.com/legal-notice?lang=en | grep -iE '^HTTP'
 
 La première répond `308` avec `location: /legal-notice?lang=en` (ou la page du
 propriétaire, en `307`) ; la seconde `200`.
+
+## Étape 10 — Accès IA (MCP) (025-mcp-read-access)
+
+Les assistants IA des membres (Claude Code, Claude Desktop, tout client MCP)
+peuvent **lire** l'espace de travail : les pages et leur texte, les articles
+du blog, les domaines, redirections, langues, catégories, polices, e-mails de
+confirmation, médias, les statistiques des pages et les tests A/B. Aucune
+donnée personnelle ne sort (ni leads, ni membres). Depuis
+026-mcp-draft-writes, ils peuvent aussi **préparer des brouillons** (articles,
+champs SEO, textes des pages, redirections), seulement dans une fenêtre
+d'écriture qu'un membre ouvre avec son code de double authentification
+(10.4) ; rien ne peut être publié ni supprimé ainsi. Chaque assistant utilise une clé d'accès qu'un Administrateur crée
+pour un membre ; il lit avec les droits de ce membre. Éteint par défaut :
+`/api/mcp` répond `404` et l'écran des clés est masqué.
+
+Trois verrous, dans l'ordre : Cloudflare Access (le jeton de service
+`trefle-mcp`), la vérification du jeton Access par Caddy (8.5), puis la clé.
+Après 10 clés refusées depuis une même adresse en 15 minutes, cette adresse
+reçoit `429` jusqu'à la fin de la fenêtre.
+
+### 10.1 L'allumer (une fois)
+
+1. **Publier** la version qui l'apporte, comme d'habitude (§2.0). Il reste
+   éteint ; la publication ajoute les tables des clés et recrée Caddy (son
+   Caddyfile a changé : l'hôte de l'admin pose maintenant `X-Real-IP`).
+2. **Le jeton de service**, depuis votre machine à la racine du dépôt :
+   mettre `MCP_ENABLED=1` dans `infra/cloudflare/secret.env`, le commiter,
+   puis lancer :
+
+```bash
+infra/cloudflare/apply.sh --sync-members
+```
+
+   Le premier passage crée le jeton `trefle-mcp` et affiche deux lignes,
+   `CF-Access-Client-Id: …` et `CF-Access-Client-Secret: …`. Cloudflare ne
+   remontre jamais le secret : les ranger toutes deux dans le gestionnaire de
+   mots de passe (pas dans `secret.env`, le script n'en a jamais besoin).
+   Chaque passage suivant dit que le jeton est présent et donne son
+   expiration (un an).
+3. **Le CMS**, sur le VPS en tant que `trefle` : ajouter `MCP_ENABLED=1` dans
+   `infra/.env` (vide par défaut), puis recréer `cms` :
+
+```bash
+cd ~/trefle && $COMPOSE up -d --force-recreate cms
+```
+
+4. **Vérifier** : sans clé, l'adresse répond maintenant `401` (elle répondait
+   `404` tant que c'était éteint ; à travers Access, donc avec les deux
+   en-têtes de l'étape 2) :
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' -X POST https://CMS_HOSTNAME/api/mcp -H "CF-Access-Client-Id: COLLER_L_ID" -H "CF-Access-Client-Secret: COLLER_LE_SECRET"
+```
+
+### 10.2 Créer une clé
+
+Administrateurs seulement : **Settings → Clés d'accès IA → Créer**.
+
+- **Membre** : avec les droits de qui l'assistant lit (un Administrateur ou
+  Éditeur actif). Ne peut plus être changé ensuite.
+- **Nom** : pour reconnaître la clé, par ex. « Claude Code — MacBook ».
+- **Expire le** : 30 jours par défaut, au plus 90 jours après la création.
+- Une case par outil, toutes cochées : décocher ce que cet assistant ne doit
+  pas lire.
+- Cocher **Activer la clé API** : la clé s'affiche. **La copier tout de
+  suite** et la transmettre au membre par le gestionnaire de mots de passe :
+  elle ne sera plus montrée.
+
+La création et la suppression sont dans le journal d'activité
+(`mcp-key-created`, `mcp-key-revoked`), sans le nom. La liste montre la
+dernière utilisation de chaque clé.
+
+### 10.3 Brancher Claude Code
+
+Sur la machine du membre, avec sa clé et les deux valeurs de 10.1 étape 2 :
+
+```bash
+claude mcp add --transport http trefle https://CMS_HOSTNAME/api/mcp --header "Authorization: Bearer COLLER_LA_CLE" --header "CF-Access-Client-Id: COLLER_L_ID" --header "CF-Access-Client-Secret: COLLER_LE_SECRET"
+```
+
+Ensuite, dans Claude Code, `/mcp` montre `trefle` connecté. Sans les deux
+en-têtes `CF-Access-*`, Cloudflare refuse l'appel avant Trefle.
+
+### 10.4 Laisser un assistant écrire (026-mcp-draft-writes)
+
+Lire ne demande rien de plus. Écrire demande une **fenêtre d'écriture** : un
+membre en ouvre une pour une de ses propres clés, avec son code de double
+authentification, pour 1, 4 ou 8 heures. Sans fenêtre ouverte, toute écriture
+est refusée ; l'assistant peut demander où il en est avec
+`trefle_write_status`.
+
+- **Ouvrir** : le membre, dans **Settings → Accès assistant** : choisir la clé
+  et la durée, taper le code du moment de l'application d'authentification,
+  **Ouvrir**. Un code n'ouvre qu'une fenêtre (attendre le code suivant pour en
+  ouvrir une autre). Les codes faux comptent pour le verrouillage de la
+  connexion.
+- **Ce que l'assistant peut y faire** : créer et modifier des articles
+  brouillons (depuis du Markdown), régler les champs SEO (titre, description,
+  image), changer les textes d'une page, proposer des redirections. Les
+  brouillons changent aussitôt. Ce qui est déjà **en ligne** (page ou article
+  publié) et toute nouvelle redirection attend comme **modification en
+  attente** : rien ne change sur les sites tant qu'un membre ne l'applique pas.
+- **Écritures par fenêtre** : 200 par défaut. Pour changer, régler
+  `MCP_WINDOW_MAX_WRITES` (un nombre entier ≥ 1) dans `infra/.env` du VPS et
+  recréer `cms` :
+
+```bash
+cd ~/trefle && $COMPOSE up -d --force-recreate cms
+```
+
+- **Fermer** : la fenêtre se ferme seule à son heure de fin ou à sa dernière
+  écriture. Le membre la ferme plus tôt avec **Fermer** sur le même écran ;
+  les Administrateurs y voient toutes les fenêtres ouvertes et peuvent fermer
+  n'importe laquelle. Révoquer la clé (10.5), désactiver le membre ou
+  réinitialiser sa double authentification (8.3) la ferme aussi.
+- **Relire les modifications en attente** : **Contents → Modifications de
+  l'assistant**. Chacune montre l'élément, la valeur actuelle et celle
+  proposée. **Appliquer** (mis en ligne aussitôt) ou **Rejeter**. Un champ
+  modifié dans l'admin depuis que l'assistant l'a écrit est signalé et doit
+  être coché pour être remplacé. Une page jamais enregistrée dans l'éditeur
+  doit être ouverte et enregistrée une fois avant qu'on puisse appliquer ses
+  textes. Dépublier ou supprimer l'élément rejette sa modification en attente.
+  Un élément publié modifié par un assistant l'indique (« Dernière
+  modification par l'assistant ») dans son écran d'édition.
+- **Journal d'activité** : fenêtres ouvertes et fermées, chaque écriture,
+  chaque application et chaque rejet, avec le membre et la clé.
+
+**Écrire demande la double authentification.** Avec `TOTP_DISABLED=1` (le
+retour arrière de 019, 8.4), aucune fenêtre ne s'ouvre : les assistants
+reviennent en lecture seule jusqu'au retour de la double authentification.
+
+### 10.5 Révoquer
+
+- **Une clé** : la supprimer dans Settings → Clés d'accès IA (ou décocher
+  **Activer la clé API**). L'appel suivant est refusé.
+- **Un membre part** : le désactiver (8.6) : toutes ses clés sont refusées
+  aussitôt ; supprimer le membre supprime ses clés.
+- **Tous les assistants d'un coup** : l'interrupteur ci-dessous.
+- **Le secret de `trefle-mcp` a fuité** : supprimer `trefle-mcp` dans
+  Zero Trust → Access controls → Service credentials, lancer
+  `apply.sh --sync-members` (nouveau jeton, nouvelles valeurs affichées), et
+  donner les nouvelles valeurs aux membres.
+
+### 10.6 L'éteindre (retour arrière)
+
+Sur le VPS, vider `MCP_ENABLED` dans `infra/.env` et recréer `cms`
+(`/api/mcp` répond `404` ; les clés sont gardées, inutilisées) :
+
+```bash
+cd ~/trefle && $COMPOSE up -d --force-recreate cms
+```
+
+Puis, depuis votre machine, vider `MCP_ENABLED` dans
+`infra/cloudflare/secret.env` et lancer `apply.sh --sync-members` : le jeton
+sort de la politique Access, les assistants s'arrêtent donc à Cloudflare (le
+jeton lui-même est gardé pour un rallumage).
+
+```bash
+infra/cloudflare/apply.sh --sync-members
+```
+
+Revenir plus loin (`release.sh --rollback` vers le tag précédent) n'est pas
+nécessaire pour l'éteindre ; si on le fait, les tables des clés restent en
+base, inutilisées.

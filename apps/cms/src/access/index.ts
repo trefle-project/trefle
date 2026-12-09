@@ -24,7 +24,13 @@ type ReqArgs = { req: { user?: unknown; payload?: { config?: { custom?: Record<s
  * access, not our custom endpoints, and a session that has only passed the
  * password still has `req.user`. So a human counts here only once their
  * session passed the second factor (`_strategy === "totp"`); API-key callers
- * (the renderer) are not subject to it. With the plugin disabled
+ * (the renderer) are not subject to it.
+ *
+ * 025-mcp-read-access (research R3) — MCP access keys come in as `api-key`
+ * too (`src/mcp/auth.ts` marks the member with `mcpKeyId`): the owner decided
+ * on 2026-12-05 that they read without the code. They can never write:
+ * `access/mcp.ts` refuses every other operation to them, in every collection
+ * and global. With the plugin disabled
  * (`TOTP_DISABLED=1`, local dev and e2e) or absent from the config (unit
  * tests' stub requests), the password is enough, as before 019.
  */
@@ -124,3 +130,17 @@ export const adminOrServiceFieldRead: FieldAccess = (args) => {
   const u = user(args);
   return (isActiveHuman(u) && u.role === "admin") || u?.isService === true;
 };
+
+/**
+ * 026-mcp-draft-writes — an active Administrator reads every row; an active
+ * Editor only the rows whose `field` is themselves (write windows: each
+ * member sees their own).
+ */
+export const adminOrOwn =
+  (field: string): Access =>
+  (args) => {
+    const u = user(args);
+    if (!isActiveHuman(u)) return false;
+    if (u.role === "admin") return true;
+    return { [field]: { equals: u.id } } satisfies Where;
+  };

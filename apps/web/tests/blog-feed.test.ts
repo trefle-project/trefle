@@ -137,6 +137,11 @@ describe("articleShareImage", () => {
     expect(articleShareImage({ ...base, bodyHtml: "<p>x</p>" }, "https://assets.test/logo.png")).toBe("https://assets.test/logo.png");
     expect(articleShareImage({ ...base, bodyHtml: "<p>x</p>" })).toBeUndefined();
   });
+  it("prefers the thumbnail stored with us (T072) to YouTube's", () => {
+    const withPoster = YT.replace("embed/wdyC0Oad460\">", 'embed/wdyC0Oad460"><img class="trefle-embed-poster" src="https://assets.test/youtube-wdyC0Oad460-1a2b3c4d.webp?a=1&amp;b=2" alt="">');
+    expect(articleShareImage({ ...base, bodyHtml: withPoster })).toBe("https://assets.test/youtube-wdyC0Oad460-1a2b3c4d.webp?a=1&b=2");
+    expect(articleYouTube(withPoster)?.thumbnailUrl).toBe("https://assets.test/youtube-wdyC0Oad460-1a2b3c4d.webp?a=1&b=2");
+  });
   it("finds only YouTube players", () => {
     expect(articleYouTube('<figure class="trefle-embed" data-provider="vimeo" data-src="https://player.vimeo.com/video/1">')).toBeNull();
   });

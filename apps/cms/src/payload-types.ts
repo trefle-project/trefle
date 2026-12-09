@@ -64,6 +64,7 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -92,6 +93,9 @@ export interface Config {
     'edge-view-windows': EdgeViewWindow;
     'ab-exposures': AbExposure;
     'ab-conversions': AbConversion;
+    'mcp-write-windows': McpWriteWindow;
+    'mcp-pending-changes': McpPendingChange;
+    'payload-mcp-api-keys': PayloadMcpApiKey;
     'totp-attempts': TotpAttempt;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -126,6 +130,9 @@ export interface Config {
     'edge-view-windows': EdgeViewWindowsSelect<false> | EdgeViewWindowsSelect<true>;
     'ab-exposures': AbExposuresSelect<false> | AbExposuresSelect<true>;
     'ab-conversions': AbConversionsSelect<false> | AbConversionsSelect<true>;
+    'mcp-write-windows': McpWriteWindowsSelect<false> | McpWriteWindowsSelect<true>;
+    'mcp-pending-changes': McpPendingChangesSelect<false> | McpPendingChangesSelect<true>;
+    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -151,7 +158,7 @@ export interface Config {
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: User | PayloadMcpApiKey;
   jobs: {
     tasks: {
       'retention-sweep': TaskRetentionSweep;
@@ -160,6 +167,7 @@ export interface Config {
       'site-import': TaskSiteImport;
       'ab-analysis': TaskAbAnalysis;
       'blog-import': TaskBlogImport;
+      'video-posters': TaskVideoPosters;
       inline: {
         input: unknown;
         output: unknown;
@@ -169,6 +177,24 @@ export interface Config {
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -351,6 +377,10 @@ export interface Page {
           id?: string | null;
         }[]
       | null;
+  };
+  mcpLastChange?: {
+    keyLabel?: string | null;
+    at?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -985,6 +1015,10 @@ export interface Article {
     externalId?: string | null;
     url?: string | null;
   };
+  mcpLastChange?: {
+    keyLabel?: string | null;
+    at?: string | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1159,7 +1193,14 @@ export interface ActivityLog {
     | 'totp-enrolled'
     | 'totp-reset'
     | 'totp-locked'
-    | 'edge-synced';
+    | 'edge-synced'
+    | 'mcp-key-created'
+    | 'mcp-key-revoked'
+    | 'mcp-window-opened'
+    | 'mcp-window-closed'
+    | 'mcp-write'
+    | 'mcp-change-applied'
+    | 'mcp-change-discarded';
   /**
    * Null for system actions (e.g. retention sweep).
    */
@@ -1243,6 +1284,159 @@ export interface AbConversion {
   variant?: (number | null) | Page;
   convertedAt?: string | null;
   confirmedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * A write window lets a member's AI assistant prepare drafts for a few hours. It opens with the second-factor code.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-write-windows".
+ */
+export interface McpWriteWindow {
+  id: number;
+  key?: (number | null) | PayloadMcpApiKey;
+  member?: (number | null) | User;
+  openedAt: string;
+  endsAt: string;
+  totpStep?: number | null;
+  writes: number;
+  closedAt?: string | null;
+  closedBy?: (number | null) | User;
+  closeReason?: ('member' | 'admin' | 'expiry' | 'cap' | 'key' | 'member-change' | 'totp-reset') | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * A key lets a member's AI assistant (Claude Code…) read the content with that member's rights. It prepares drafts only during a write window that member opens with their code (« Assistant access »); it never publishes or deletes. Copy the key as soon as it is generated: it will not be shown again.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys".
+ */
+export interface PayloadMcpApiKey {
+  id: number;
+  /**
+   * The assistant reads (and, during a window, writes) with this member's rights. Cannot be changed after creation.
+   */
+  user: number | User;
+  /**
+   * To recognise the key, e.g. « Claude Code — MacBook ».
+   */
+  label: string;
+  /**
+   * Optional: what this key is for.
+   */
+  description?: string | null;
+  domains?: {
+    /**
+     * The assistant may read: domains.
+     */
+    find?: boolean | null;
+  };
+  redirects?: {
+    /**
+     * The assistant may read: redirects.
+     */
+    find?: boolean | null;
+  };
+  languages?: {
+    /**
+     * The assistant may read: languages.
+     */
+    find?: boolean | null;
+  };
+  categories?: {
+    /**
+     * The assistant may read: categories.
+     */
+    find?: boolean | null;
+  };
+  fonts?: {
+    /**
+     * The assistant may read: fonts.
+     */
+    find?: boolean | null;
+  };
+  optInEmails?: {
+    /**
+     * The assistant may read: conf. emails.
+     */
+    find?: boolean | null;
+  };
+  media?: {
+    /**
+     * The assistant may read: media.
+     */
+    find?: boolean | null;
+  };
+  'payload-mcp-tool'?: {
+    trefleListPages?: boolean | null;
+    trefleGetPage?: boolean | null;
+    trefleListArticles?: boolean | null;
+    trefleGetArticle?: boolean | null;
+    treflePageFigures?: boolean | null;
+    treflePageFiguresSeries?: boolean | null;
+    trefleListExperiments?: boolean | null;
+    trefleWriteStatus?: boolean | null;
+    trefleListPendingChanges?: boolean | null;
+    trefleCreateArticle?: boolean | null;
+    trefleUpdateArticle?: boolean | null;
+    trefleSetSeo?: boolean | null;
+    trefleAddRedirect?: boolean | null;
+    trefleGetPageTexts?: boolean | null;
+    trefleSetPageTexts?: boolean | null;
+  };
+  /**
+   * At most 90 days after creation. An expired key is refused; delete it to revoke it sooner.
+   */
+  expiresAt: string;
+  /**
+   * Updated at most every 5 minutes.
+   */
+  lastUsedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  collection: 'payload-mcp-api-keys';
+}
+/**
+ * What the AI assistant proposes to change on published pages or articles, and the redirects it proposes. Nothing is live until a member applies it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-pending-changes".
+ */
+export interface McpPendingChange {
+  id: number;
+  kind: 'update' | 'create-redirect';
+  target?:
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'articles';
+        value: number | Article;
+      } | null);
+  domain?: (number | null) | Domain;
+  fields:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  key?: (number | null) | PayloadMcpApiKey;
+  member?: (number | null) | User;
+  state: 'pending' | 'applied' | 'discarded';
+  decidedBy?: (number | null) | User;
+  decidedAt?: string | null;
+  discardReason?: ('member' | 'target-unpublished' | 'target-deleted') | null;
+  pendingKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1331,7 +1525,8 @@ export interface PayloadJob {
           | 'page-import-sweep'
           | 'site-import'
           | 'ab-analysis'
-          | 'blog-import';
+          | 'blog-import'
+          | 'video-posters';
         taskID: string;
         input?:
           | {
@@ -1373,6 +1568,7 @@ export interface PayloadJob {
         | 'site-import'
         | 'ab-analysis'
         | 'blog-import'
+        | 'video-posters'
       )
     | null;
   queue?: string | null;
@@ -1496,12 +1692,29 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'ab-conversions';
         value: number | AbConversion;
+      } | null)
+    | ({
+        relationTo: 'mcp-write-windows';
+        value: number | McpWriteWindow;
+      } | null)
+    | ({
+        relationTo: 'mcp-pending-changes';
+        value: number | McpPendingChange;
+      } | null)
+    | ({
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -1511,10 +1724,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   key?: string | null;
   value?:
     | {
@@ -1717,6 +1935,12 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  mcpLastChange?:
+    | T
+    | {
+        keyLabel?: T;
+        at?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1760,6 +1984,12 @@ export interface ArticlesSelect<T extends boolean = true> {
         system?: T;
         externalId?: T;
         url?: T;
+      };
+  mcpLastChange?:
+    | T
+    | {
+        keyLabel?: T;
+        at?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -2162,6 +2392,113 @@ export interface AbConversionsSelect<T extends boolean = true> {
   confirmedAt?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-write-windows_select".
+ */
+export interface McpWriteWindowsSelect<T extends boolean = true> {
+  key?: T;
+  member?: T;
+  openedAt?: T;
+  endsAt?: T;
+  totpStep?: T;
+  writes?: T;
+  closedAt?: T;
+  closedBy?: T;
+  closeReason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-pending-changes_select".
+ */
+export interface McpPendingChangesSelect<T extends boolean = true> {
+  kind?: T;
+  target?: T;
+  domain?: T;
+  fields?: T;
+  key?: T;
+  member?: T;
+  state?: T;
+  decidedBy?: T;
+  decidedAt?: T;
+  discardReason?: T;
+  pendingKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys_select".
+ */
+export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
+  user?: T;
+  label?: T;
+  description?: T;
+  domains?:
+    | T
+    | {
+        find?: T;
+      };
+  redirects?:
+    | T
+    | {
+        find?: T;
+      };
+  languages?:
+    | T
+    | {
+        find?: T;
+      };
+  categories?:
+    | T
+    | {
+        find?: T;
+      };
+  fonts?:
+    | T
+    | {
+        find?: T;
+      };
+  optInEmails?:
+    | T
+    | {
+        find?: T;
+      };
+  media?:
+    | T
+    | {
+        find?: T;
+      };
+  'payload-mcp-tool'?:
+    | T
+    | {
+        trefleListPages?: T;
+        trefleGetPage?: T;
+        trefleListArticles?: T;
+        trefleGetArticle?: T;
+        treflePageFigures?: T;
+        treflePageFiguresSeries?: T;
+        trefleListExperiments?: T;
+        trefleWriteStatus?: T;
+        trefleListPendingChanges?: T;
+        trefleCreateArticle?: T;
+        trefleUpdateArticle?: T;
+        trefleSetSeo?: T;
+        trefleAddRedirect?: T;
+        trefleGetPageTexts?: T;
+        trefleSetPageTexts?: T;
+      };
+  expiresAt?: T;
+  lastUsedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2598,6 +2935,16 @@ export interface TaskBlogImport {
     blogImportId: number;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskVideo-posters".
+ */
+export interface TaskVideoPosters {
+  input?: unknown;
+  output: {
+    articles?: number | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

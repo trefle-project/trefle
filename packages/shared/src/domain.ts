@@ -37,6 +37,16 @@ export const ACTIVITY_TYPES = [
   "totp-reset",
   "totp-locked",
   "edge-synced",
+  // 025-mcp-read-access — an admin created or revoked an MCP access key (no key, no PII in meta).
+  "mcp-key-created",
+  "mcp-key-revoked",
+  // 026-mcp-draft-writes — write windows, assistant writes, pending changes applied or discarded
+  // (meta: ids, key label, field paths, reasons; never the texts).
+  "mcp-window-opened",
+  "mcp-window-closed",
+  "mcp-write",
+  "mcp-change-applied",
+  "mcp-change-discarded",
 ] as const;
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 

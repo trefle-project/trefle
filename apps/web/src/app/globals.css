@@ -218,6 +218,27 @@ img {
   outline: 3px solid #2563eb;
   outline-offset: 2px;
 }
+/* T072 — the thumbnail stored with us, the « Play » button centred on it. */
+.trefle-embed-cover {
+  position: relative;
+  width: 100%;
+}
+.trefle-embed-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.trefle-embed-cover .trefle-embed-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 12px rgb(0 0 0 / 0.35);
+}
 .trefle-embed-frame {
   width: 100%;
   aspect-ratio: 16 / 9;

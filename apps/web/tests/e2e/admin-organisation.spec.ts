@@ -30,13 +30,18 @@ async function adminPage(browser: Browser, token: string) {
 
 const MENU: [string, string[]][] = [
   ["Reports", ["Pages Stats", "A/B experiments"]],
-  ["Contents", ["Domains", "Pages", "Media", "Conf. emails", "Legal Pages", "Fonts"]],
+  // 026-mcp-draft-writes: the assistant's changes waiting for review, listed
+  // while MCP_ENABLED=1; a new label, so translated like the Blog's.
+  ["Contents", ["Domains", "Pages", "Media", "Conf. emails", "Legal Pages", "Fonts", "Modifications de l'assistant"]],
   // 024-blog: its own group, between Contents and Imports; new labels, so
   // translated (FR-014 keeps only the pre-023 English ones): the e2e member reads French.
   ["Blog", ["Articles", "Catégories", "Redirections", "Imports WordPress"]],
   ["Imports", ["Pages Import", "Penpot Import"]],
   ["Leads", ["Leads", "Consent records", "Data-subject requests"]],
-  ["Settings", ["Users", "Activity log", "Languages", "Default"]],
+  // 025-mcp-read-access: the AI access keys, listed while MCP_ENABLED=1 (the
+  // dev overlay's default); a new label, so translated like the Blog's.
+  // 026-mcp-draft-writes: the write windows ("Accès assistant"), same rule.
+  ["Settings", ["Users", "Activity log", "Languages", "Accès assistant", "Clés d'accès IA", "Default"]],
 ];
 
 test("menu groups, order and names; old addresses still open", async ({ browser }) => {

@@ -3,6 +3,7 @@ import type { CollectionConfig } from "payload";
 import { isAdminOrEditor, publishedOnly } from "../access";
 import { builderField } from "../fields/grapesjs/field";
 import { customCodeField } from "../fields/customCode";
+import { mcpLastChangeField, mcpNoticeField } from "../mcp/last-change";
 import { formField } from "../fields/form";
 import { recomputeBlockCount } from "../hooks/pages-block-count";
 import { applyStarterTemplate } from "../hooks/pages-starter-template";
@@ -18,6 +19,7 @@ import { publishGuard } from "../hooks/pages-publish-guard";
 import { pageConflictCheckEndpoint } from "../endpoints/pageConflictCheck";
 import { createTestVariantEndpoint } from "../endpoints/createTestVariant";
 import { sameInBoth } from "../i18n";
+import { discardPendingOnDelete, discardPendingOnUnpublish } from "../hooks/mcp-pending-target";
 
 /**
  * A publishable landing page (T029/T030/T031). One shared workspace owns all
@@ -132,8 +134,9 @@ export const Pages: CollectionConfig = {
     // referenced, so the stats cascade below only runs once deletion is
     // actually going ahead.
     // 022-ux-improvement — a deleted page's stats are kept (Pages Stats' « Pages supprimées »).
-    beforeDelete: [confirmationGuardOnDelete, leadReferenceGuardOnDelete],
-    afterChange: [pageRevalidate, pageActivity],
+    // 026: then the page's pending assistant change is discarded.
+    beforeDelete: [confirmationGuardOnDelete, leadReferenceGuardOnDelete, discardPendingOnDelete("pages")],
+    afterChange: [pageRevalidate, pageActivity, discardPendingOnUnpublish("pages")],
     afterDelete: [pageRevalidateOnDelete],
   },
   fields: [
@@ -380,5 +383,8 @@ export const Pages: CollectionConfig = {
     },
     // 014-custom-code-editing — admin-only page scripts and code-block contents.
     customCodeField,
+    // 026-mcp-draft-writes (FR-022)
+    mcpLastChangeField,
+    mcpNoticeField,
   ],
 };

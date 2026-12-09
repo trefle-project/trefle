@@ -27,6 +27,8 @@ import { PageImports } from "./collections/PageImports";
 import { PageStatsHourly } from "./collections/PageStatsHourly";
 import { PageStats } from "./collections/PageStats";
 import { EdgeViewWindows } from "./collections/EdgeViewWindows";
+import { McpPendingChanges } from "./collections/McpPendingChanges";
+import { McpWriteWindows } from "./collections/McpWriteWindows";
 import { AbExposures } from "./collections/AbExposures";
 import { AbConversions } from "./collections/AbConversions";
 import { LegalVersions } from "./collections/LegalVersions";
@@ -36,9 +38,11 @@ import { Categories } from "./collections/Categories";
 import { Redirects } from "./collections/Redirects";
 import { BlogImports } from "./collections/BlogImports";
 import { blogImportTask } from "./jobs/blogImport";
+import { videoPostersTask } from "./jobs/videoPosters";
 import { SiteImports } from "./collections/SiteImports";
 import { Users } from "./collections/Users";
 import { isAdminOrEditor } from "./access";
+import { withMcpReadOnly } from "./access/mcp";
 import { consentWithdrawEndpoint } from "./endpoints/consentWithdraw";
 import { dsrEraseEndpoint } from "./endpoints/dsrErase";
 import { dsrExportEndpoint } from "./endpoints/dsrExport";
@@ -62,6 +66,7 @@ import { abAnalysisTask } from "./jobs/abAnalysis";
 import { siteImportTask } from "./jobs/siteImport";
 import { assertImportEnvSafe, assertTotpEnvSafe, requiredInProd } from "./lib/env";
 import { ensureBucketCors } from "./lib/import/bucket-cors";
+import { trefleMcpPlugin } from "./mcp/plugin";
 import { logTotpLockouts } from "./lib/totp-lockout-log";
 import { totpSetupHint } from "./lib/totp-setup-hint";
 
@@ -105,6 +110,8 @@ const allowedOrigins = [
     .filter(Boolean),
 ];
 
+// 025-mcp-read-access (research R2) — applied to the built config, so every
+// collection and global, Payload's own included, is read-only to MCP callers.
 export default buildConfig({
   cors: allowedOrigins,
   csrf: allowedOrigins,
@@ -134,6 +141,8 @@ export default buildConfig({
       providers: ["@/components/AdminTimezone#default", "@/components/AdminChrome#default"],
       // 022-ux-improvement (US2) — drag handle on the menu's edge.
       beforeNavLinks: ["@/components/NavResize.client#default"],
+      // 026-mcp-draft-writes — « Modifications de l'assistant (N) ».
+      afterNavLinks: ["@/components/McpPendingNavCount.client#default"],
     },
   },
   // Multipart admin saves send the document JSON as the `_payload` field; busboy
@@ -186,6 +195,9 @@ export default buildConfig({
     EdgeViewWindows,
     AbExposures,
     AbConversions,
+    // 026-mcp-draft-writes — shown only when MCP is on (admin.hidden).
+    McpWriteWindows,
+    McpPendingChanges,
   ].map(withAdminDates),
   // 019-admin-access — EdgeAccess: the allow-list apply.sh last applied.
   globals: [Settings, EdgeAccess].map(withAdminDatesGlobal),
@@ -223,7 +235,7 @@ export default buildConfig({
   // queues it (`runByID`); the every-minute `imports` autoRun is the safety
   // net for a run lost to a restart, and also runs the stale-import sweep.
   jobs: {
-    tasks: [retentionSweepTask, pageImportTask, pageImportSweepTask, siteImportTask, abAnalysisTask, blogImportTask],
+    tasks: [retentionSweepTask, pageImportTask, pageImportSweepTask, siteImportTask, abAnalysisTask, blogImportTask, videoPostersTask],
     autoRun: [
       { cron: "0 3 * * *", queue: "default", limit: 100 },
       { cron: "* * * * *", queue: "imports", limit: 5 },
@@ -316,6 +328,9 @@ export default buildConfig({
         },
       },
     }),
+    // 025-mcp-read-access — MCP access for members' AI assistants (off for now).
+    // Before payloadTotp, so its key collection gets the second factor too.
+    trefleMcpPlugin(),
     // 019-admin-access (research R3) — second factor (authenticator-app code) for
     // every member, enrolment forced at the next login. MUST stay last: it wraps
     // the access of every collection and global registered before it.
@@ -334,4 +349,4 @@ export default buildConfig({
     logTotpLockouts,
     totpSetupHint,
   ],
-});
+}).then(withMcpReadOnly);

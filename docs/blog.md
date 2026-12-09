@@ -28,7 +28,10 @@ page keeps showing there instead of the blog.
   lists, quotes, images and sounds (MP3) from the media library, and an
   **Embedded video or sound** block: paste a YouTube, Vimeo, Dailymotion or
   SoundCloud address. On the public site the player only loads when the
-  visitor clicks « Play » (no cookie from the provider before that).
+  visitor clicks « Play » (no cookie from the provider before that). For a
+  YouTube video, saving stores its thumbnail in the media library: visitors
+  see that image, served by us, with the « Play » button on it, and nothing
+  loads from YouTube. The block's **Thumbnail** field replaces it.
 - **Category** (required). Create categories in **Blog → Categories**; a
   category that still has articles cannot be deleted.
 - **Publication date**: may be in the past. Empty when you publish: now. The
@@ -99,6 +102,7 @@ Available classes:
 | `tf-blog-pagination`, `tf-blog-list-heading`, `tf-blog-empty` | pagination, a category's heading, empty list |
 | `tf-blog-article`, `tf-blog-featured`, `tf-blog-body`, `tf-blog-comments`, `tf-blog-adjacent` | an article page |
 | `trefle-embed`, `trefle-embed-play` | the video or sound player and its « Play » button |
+| `trefle-embed-cover`, `trefle-embed-poster` | a video's thumbnail and the frame holding the button |
 | `trefle-legal-footer` | the legal footer |
 
 ## Importing a WordPress blog

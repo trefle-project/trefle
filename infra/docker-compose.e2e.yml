@@ -16,7 +16,7 @@ name: trefle-e2e
 
 services:
   playwright:
-    image: mcr.microsoft.com/playwright:${PLAYWRIGHT_IMAGE_TAG:-v1.64.1-noble}
+    image: mcr.microsoft.com/playwright:${PLAYWRIGHT_IMAGE_TAG:-v1.65.2-noble}
     working_dir: /work
     extra_hosts:
       - "host.docker.internal:host-gateway"

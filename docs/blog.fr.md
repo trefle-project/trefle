@@ -29,7 +29,11 @@ page reste affichée à cette adresse à la place du blog.
   listes, citations, images et sons (MP3) de la médiathèque, et un bloc
   **Vidéo ou son intégré** : collez une adresse YouTube, Vimeo, Dailymotion
   ou SoundCloud. Sur le site, le lecteur ne se charge qu'au clic du visiteur
-  sur « Lire » (aucun cookie du fournisseur avant).
+  sur « Lire » (aucun cookie du fournisseur avant). Pour une vidéo YouTube,
+  l'enregistrement range sa vignette dans la médiathèque : le visiteur voit
+  cette image, servie par nous, avec le bouton « Lire » par-dessus, sans
+  rien charger depuis YouTube. Le champ **Vignette** du bloc permet de la
+  remplacer.
 - **Catégorie** (obligatoire). Les catégories se créent dans **Blog →
   Catégories** ; une catégorie qui contient encore des articles ne peut pas
   être supprimée.
@@ -103,6 +107,7 @@ Classes disponibles :
 | `tf-blog-pagination`, `tf-blog-list-heading`, `tf-blog-empty` | pagination, titre d'une catégorie, liste vide |
 | `tf-blog-article`, `tf-blog-featured`, `tf-blog-body`, `tf-blog-comments`, `tf-blog-adjacent` | la page d'un article |
 | `trefle-embed`, `trefle-embed-play` | le lecteur vidéo ou son et son bouton « Lire » |
+| `trefle-embed-cover`, `trefle-embed-poster` | la vignette d'une vidéo et le cadre qui porte le bouton |
 | `trefle-legal-footer` | le pied de page légal |
 
 ## Importer un blog WordPress
