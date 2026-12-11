@@ -32,6 +32,7 @@ design decisions and tests live.
 | GDPR | Consent records, data-subject export and erasure, unsubscribe, retention sweeps, privacy policy and legal notice, cookie banner |
 | Measurement | GTM with Google Consent Mode, page view statistics, multi-variant A/B tests with Bayesian significance and broken-test warnings |
 | Edge (optional) | Cloudflare WAF and rate limiting, edge-cached images and fonts, edge-cached HTML personalised per request by a Worker, client domains as custom hostnames |
+| AI assistant | Members' AI assistants (MCP) read pages, articles, figures and A/B tests; inside a write window opened with the second factor they draft articles, SEO, page texts and redirects, and every change to what is live waits for a member's review |
 | Admin security | Roles, invitations, two-factor login, Cloudflare Access in front of the admin with a second token check at the origin, activity log |
 
 ## Architecture
@@ -308,6 +309,16 @@ Security Policy on every public surface, no known-vulnerable dependencies
 in CI, a documented secret-delivery mechanism, and a production stack that
 refuses to start with weak or missing secrets.
 
+**AI assistant over MCP** *(025, 026)*. Members connect an AI assistant
+(Claude Code, Claude Desktop, any MCP client) with a personal access key
+that an admin creates; it reads with that member's rights, never leads or
+members. Writing needs a write window the member opens with their
+second-factor code (1, 4 or 8 hours, capped writes): the assistant drafts
+articles from Markdown, sets SEO fields, rewrites a page's texts and
+proposes redirects. Nothing is published or deleted this way, and every
+change to a live page or article, and every redirect, waits until a member
+applies it. User guide: [ai-assistant.md](ai-assistant.md).
+
 **Activity log.** Sensitive changes (scripts, custom code, settings,
 members) are recorded with their author.
 
@@ -371,5 +382,7 @@ unit tests and the whole stack with Playwright end-to-end tests.
 | [022](../specs/022-ux-improvement/) | Admin UX improvements | Admin |
 | [023](../specs/023-admin-i18n/) | Bilingual admin (French / English) | Admin |
 | [024](../specs/024-blog/) | Blog and WordPress import | Publishing, import |
+| [025](../specs/025-mcp-read-access/) | AI assistant read access (MCP) | AI assistant |
+| [026](../specs/026-mcp-draft-writes/) | AI assistant draft writes (MCP) | AI assistant |
 
 Number 011 is not used.

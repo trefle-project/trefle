@@ -17,6 +17,19 @@
     "@modelcontextprotocol/sdk": "1.32.0",
     "@payloadcms/plugin-mcp": {
       "zod": "4.6.7"
+    },
+    "happy-dom": "21.0.4",
+    "monaco-editor": {
+      "dompurify": "3.5.1"
+    },
+    "miniflare": {
+      "ws": "8.23.1"
+    },
+    "@cloudflare/vitest-plugin": {
+      "zod": "4.6.7"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
     }
   },
   "scripts": {
