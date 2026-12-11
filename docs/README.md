@@ -14,6 +14,7 @@
 | Importing a Penpot site, domain fonts | [penpot-import.md](penpot-import.md) | [import-penpot.fr.md](import-penpot.fr.md) |
 | The carousel block | [carousel.md](carousel.md) | [carrousel.fr.md](carrousel.fr.md) |
 | Blog and WordPress import | [blog.md](blog.md) | [blog.fr.md](blog.fr.md) |
+| AI assistant (MCP): what it can read and write | [ai-assistant.md](ai-assistant.md) | [assistant-ia.fr.md](assistant-ia.fr.md) |
 
 ## Operations
 
