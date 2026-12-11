@@ -130,8 +130,13 @@ fi
 # </dev/null on every compose call: `compose run` reads stdin, and when this
 # is fed through `ssh … bash -s <<EOF` it would swallow the rest of the input.
 step "Build cms + web + caddy"
-# caddy: the custom image of 017 (infra/caddy) — cached, rebuilt only when its Dockerfile changes.
-"${COMPOSE[@]}" build cms web caddy </dev/null 2>&1 | tail -3
+# cms + web: --pull fetches the latest node:24 base image first. Without it the
+# VPS kept the image pulled once: 026.1 shipped Node 24.22.2 while Payload 3.94.2
+# requires >= 24.22.3, and every Node security fix was missed.
+"${COMPOSE[@]}" build --pull cms web </dev/null 2>&1 | tail -3
+# caddy: the custom image of 017 (infra/caddy) — cached, rebuilt only when its
+# Dockerfile changes. No --pull: Caddy is recreated only when infra/caddy changes.
+"${COMPOSE[@]}" build caddy </dev/null 2>&1 | tail -3
 
 if [ "$rollback" -eq 0 ]; then
   step "Migrate"

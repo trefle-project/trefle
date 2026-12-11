@@ -184,6 +184,9 @@ the release you deploy also brings its own deploy logic.
 - **Docker build cache:** at the end of a release it drops the cache older
   than 7 days (`docker builder prune --filter until=168h`) and prints the disk
   space. Without it every build piles up: 66 GB by October 2026.
+- **Node base image:** it builds cms and web with `--pull`, so each release
+  takes the latest `node:24` image and its security fixes. Until December 2026 the
+  VPS kept the image pulled the first time (Node 24.22.2 at 026.1).
 
 From Claude, pipe it over SSH the same way (the script already puts
 `</dev/null` on every compose call):

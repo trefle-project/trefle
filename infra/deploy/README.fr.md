@@ -194,6 +194,10 @@ que vous déployez apporte ainsi sa propre logique de déploiement.
 - **Le cache de build Docker :** en fin de release, il supprime le cache de
   plus de 7 jours (`docker builder prune --filter until=168h`) et affiche
   l'espace disque. Sans ça, chaque build l'accumule : 66 Go en octobre 2026.
+- **L'image de base Node :** il construit cms et web avec `--pull`, donc chaque
+  release prend la dernière image `node:24` et ses correctifs de sécurité.
+  Jusqu'en décembre 2026, le VPS gardait l'image téléchargée la première fois (Node
+  24.22.2 en 026.1).
 
 Depuis Claude, on l'envoie de la même façon via SSH (le script met déjà
 `</dev/null` sur chaque appel compose) :
