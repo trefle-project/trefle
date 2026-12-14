@@ -22,6 +22,8 @@ never runs in the editor or the admin.
 
 ## Editing HTML and CSS: the « Code » view
 
+![The Code view of a page: its HTML on the left, its CSS on the right](images/custom-code-view.webp)
+
 In the page editor, click **« </> »** (« Modifier le code HTML et CSS »).
 
 - Two code editors open: **HTML** and **CSS**, with syntax highlighting.
@@ -64,6 +66,12 @@ per area.
 These scripts also apply to the page's A/B variants, to the preview and to
 the **confirmation page**, where the conversion (lead) event usually goes.
 
+For advanced users, both go together: a CSS rule typed in the Code view
+and applied with « Vérifier et appliquer », then a vendor script pasted in the
+page head.
+
+![A CSS rule applied in the Code view, then a script pasted in Scripts → « Dans l'en-tête de la page »](images/custom-code-advanced.webp)
+
 ## Cookie consent
 
 Every script and every code block has a **« Consentement »** (consent)
@@ -83,6 +91,8 @@ code that requires consent will never run. A warning says so in the
 « Essentiel » if it does not track visitors.
 
 ## Placing a widget in the page: the custom code block (admins)
+
+![The Custom code dialog: the code box and the consent choice « Needs cookie consent »](images/custom-code-block.webp)
 
 For a booking calendar, a map or a video player at a precise spot:
 

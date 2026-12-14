@@ -116,7 +116,7 @@ export const customCodeField: Field = {
             return new Set(ids).size === ids.length ? true : adminText(languageOf(options))("errors.codeIdsDuplicate");
           },
           fields: [
-            { name: "codeId", type: "text", required: true },
+            { name: "codeId", type: "text", label: { fr: "Identifiant du code", en: "Code Id" }, required: true },
             codeField(sameInBoth("Code")),
             consentField,
           ],

@@ -32,6 +32,7 @@ export const BlogImports: CollectionConfig = {
     {
       name: "domain",
       type: "relationship",
+      label: { fr: "Domaine", en: "Domain" },
       relationTo: "domains",
       required: true,
       admin: {
@@ -42,6 +43,7 @@ export const BlogImports: CollectionConfig = {
     {
       name: "status",
       type: "select",
+      label: { fr: "Statut", en: "Status" },
       required: true,
       defaultValue: "new",
       options: [
@@ -75,7 +77,7 @@ export const BlogImports: CollectionConfig = {
         condition: (data) => Array.isArray(data?.videoReplacements) && data.videoReplacements.length > 0,
       },
       fields: [
-        { name: "guid", type: "text", required: true, admin: { readOnly: true, width: "15%" } },
+        { name: "guid", type: "text", label: { fr: "GUID", en: "GUID" }, required: true, admin: { readOnly: true, width: "15%" } },
         { name: "postTitle", label: { fr: "Article", en: "Article" }, type: "text", admin: { readOnly: true, width: "35%" } },
         { name: "postDate", label: { fr: "Date", en: "Date" }, type: "date", admin: { readOnly: true, width: "15%" } },
         {
@@ -96,8 +98,8 @@ export const BlogImports: CollectionConfig = {
       admin: { hidden: true },
     },
     { name: "report", type: "json", access: { update: () => false }, admin: { hidden: true } },
-    { name: "startedAt", type: "date", access: { update: () => false }, admin: { position: "sidebar", readOnly: true } },
-    { name: "finishedAt", type: "date", access: { update: () => false }, admin: { position: "sidebar", readOnly: true } },
+    { name: "startedAt", type: "date", label: { fr: "Démarré le", en: "Started At" }, access: { update: () => false }, admin: { position: "sidebar", readOnly: true } },
+    { name: "finishedAt", type: "date", label: { fr: "Terminé le", en: "Finished At" }, access: { update: () => false }, admin: { position: "sidebar", readOnly: true } },
     {
       // The WXR text, from upload to the end of the import. Never readable or
       // writable through the API (commenters' e-mails are in it): the analyse

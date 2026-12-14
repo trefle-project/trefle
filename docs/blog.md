@@ -89,6 +89,13 @@ led to it, permanently (301) to the blog home.
   it goes through ImgProxy as on pages.
 - The text font is the first of the **Domain fonts**.
 
+![The Blog tab of a domain: the blog logo and the Blog CSS box](images/blog-css.webp)
+
+The result on the public blog: logo, colours and fonts all come from these
+settings.
+
+![The public blog of www.chtiguevara.org with its logo and its own style](images/blog-public.webp)
+
 Available classes:
 
 | Class | Element |
@@ -106,6 +113,8 @@ Available classes:
 | `trefle-legal-footer` | the legal footer |
 
 ## Importing a WordPress blog
+
+![A new WordPress import: choose the domain and save, then upload the export file](images/wordpress-import.webp)
 
 1. In WordPress: **Tools → Export → All content**. On WordPress.com the
    export arrives as a `.zip` (by e-mail or download): unzip it, you need the

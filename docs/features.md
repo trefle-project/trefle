@@ -6,6 +6,9 @@ document describes every feature, grouped by what you do with it. Each section
 links to the specifications (`specs/NNN-…`) where the detailed requirements,
 design decisions and tests live.
 
+To learn how to use the admin, start with the
+[user guide](user-guide/README.md) ([French](user-guide/README.fr.md)).
+
 - [At a glance](#at-a-glance)
 - [Architecture](#architecture)
 - [1. Authoring pages](#1-authoring-pages)

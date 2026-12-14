@@ -18,6 +18,8 @@ ses visiteurs. Il ne s'exécute jamais dans l'éditeur ni dans l'admin.
 
 ## Modifier le HTML et le CSS : la vue « Code »
 
+![La vue Code d'une page : son HTML à gauche, son CSS à droite](images/custom-code-view.webp)
+
 Dans l'éditeur de la page, cliquez sur **« </> »** (« Modifier le code HTML
 et CSS »).
 
@@ -66,6 +68,12 @@ Ces scripts s'appliquent aussi aux variantes A/B de la page, à l'aperçu et
 à la **page de confirmation**, où l'on place en général l'événement de
 conversion (lead).
 
+Pour les utilisateurs avancés, les deux vont ensemble : une règle CSS
+saisie dans la vue Code et appliquée avec « Vérifier et appliquer », puis
+le script d'un fournisseur collé dans l'en-tête de la page.
+
+![Une règle CSS appliquée dans la vue Code, puis un script collé dans Scripts → Dans l'en-tête de la page](images/custom-code-advanced.webp)
+
 ## Le consentement cookies
 
 Chaque script et chaque bloc de code a un réglage **« Consentement »**.
@@ -86,6 +94,8 @@ alors le bandeau du domaine, ou passez le code en « Essentiel » s'il ne
 suit pas les visiteurs.
 
 ## Placer un widget dans la page : le bloc « Code personnalisé » (admins)
+
+![La fenêtre Code personnalisé : la zone de code et le choix de consentement « Needs cookie consent » (*Soumis au consentement cookies*)](images/custom-code-block.webp)
 
 Pour un calendrier de réservation, une carte ou un lecteur vidéo à un
 endroit précis :

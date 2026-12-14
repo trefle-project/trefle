@@ -71,7 +71,7 @@ export const Categories: CollectionConfig = {
     ],
   },
   fields: [
-    { name: "domain", type: "relationship", relationTo: "domains", required: true, index: true, admin: { position: "sidebar" } },
+    { name: "domain", type: "relationship", label: { fr: "Domaine", en: "Domain" }, relationTo: "domains", required: true, index: true, admin: { position: "sidebar" } },
     { name: "name", label: { fr: "Nom", en: "Name" }, type: "text", required: true },
     {
       name: "slug",
@@ -85,7 +85,7 @@ export const Categories: CollectionConfig = {
       validate: (value: unknown) =>
         typeof value === "string" && SLUG_RE.test(value) ? true : "Lettres minuscules, chiffres et tirets uniquement (ex. : photo, liens-utiles).",
     },
-    { name: "description", type: "textarea" },
+    { name: "description", type: "textarea", label: { fr: "Description", en: "Description" } },
     {
       // The order of this category's list (/category/<slug>); the blog home stays newest first.
       name: "articleOrder",
@@ -106,10 +106,11 @@ export const Categories: CollectionConfig = {
       // Set by the WordPress import (contracts/wordpress-import.md).
       name: "origin",
       type: "group",
+      label: { fr: "Origine", en: "Origin" },
       admin: { condition: (data) => Boolean(data?.origin?.externalId), readOnly: true },
       fields: [
-        { name: "system", type: "text" },
-        { name: "externalId", type: "text" },
+        { name: "system", type: "text", label: { fr: "Système", en: "System" } },
+        { name: "externalId", type: "text", label: { fr: "Identifiant externe", en: "External Id" } },
       ],
     },
   ],

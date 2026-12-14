@@ -1,7 +1,6 @@
 import type { CollectionConfig } from "payload";
 
 import { isAdmin, isAdminOrEditor } from "../access";
-import { sameInBoth } from "../i18n";
 
 /**
  * Append-only audit trail (T014) — FR-034b. Never holds personal data.
@@ -10,9 +9,9 @@ import { sameInBoth } from "../i18n";
  */
 export const ActivityLog: CollectionConfig = {
   slug: "activity-log",
-  labels: { singular: sameInBoth("Activity entry"), plural: sameInBoth("Activity log") },
+  labels: { singular: { fr: "Entrée du journal", en: "Activity entry" }, plural: { fr: "Journal d'activité", en: "Activity log" } },
   admin: {
-    group: sameInBoth("Settings"),
+    group: { fr: "Réglages", en: "Settings" },
     defaultColumns: ["type", "actor", "targetType", "targetId", "at"],
     listSearchableFields: ["type", "targetType"],
     useAsTitle: "type",
@@ -36,6 +35,7 @@ export const ActivityLog: CollectionConfig = {
     {
       name: "type",
       type: "select",
+      label: { fr: "Type", en: "Type" },
       required: true,
       options: [
         "page-published",
@@ -68,16 +68,17 @@ export const ActivityLog: CollectionConfig = {
     {
       name: "actor",
       type: "relationship",
+      label: { fr: "Auteur", en: "Actor" },
       relationTo: "users",
       admin: {
-        description: sameInBoth("Null for system actions (e.g. retention sweep)."),
+        description: { fr: "Vide pour les actions du système (ex. purge de conservation).", en: "Null for system actions (e.g. retention sweep)." },
         // 022-ux-improvement (US5) — the member's avatar before their e-mail.
         components: { Cell: "@/components/Avatar.client#ActorCell" },
       },
     },
-    { name: "targetType", type: "text" },
-    { name: "targetId", type: "text", admin: { description: sameInBoth("Id or short label — never PII.") } },
-    { name: "at", type: "date", required: true, defaultValue: () => new Date().toISOString() },
-    { name: "meta", type: "json", admin: { description: sameInBoth("Non-personal detail only (counts, paths, role names).") } },
+    { name: "targetType", type: "text", label: { fr: "Type de cible", en: "Target Type" } },
+    { name: "targetId", type: "text", label: { fr: "Identifiant de la cible", en: "Target Id" }, admin: { description: { fr: "Identifiant ou libellé court — jamais de donnée personnelle.", en: "Id or short label — never PII." } } },
+    { name: "at", type: "date", label: { fr: "Date", en: "At" }, required: true, defaultValue: () => new Date().toISOString() },
+    { name: "meta", type: "json", label: { fr: "Détails", en: "Meta" }, admin: { description: { fr: "Détails non personnels uniquement (nombres, chemins, noms de rôles).", en: "Non-personal detail only (counts, paths, role names)." } } },
   ],
 };

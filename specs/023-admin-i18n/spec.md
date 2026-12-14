@@ -368,6 +368,14 @@ content as before.
   « Contents »…, « A/B experiments », « Draft »…) stay English in the French
   admin too (decided 2026-10-28): only their absence of translation is closed,
   not their wording.
+  *Revised 2026-12-11 (branch `admin-fr-labels`):* the French admin is now
+  French throughout, for the illustrated user guide (027). Those English
+  labels and help texts get French wording, fields with no label (shown with
+  Payload's English name, « Published At ») get a French and an English one,
+  and menu collections get French names. Proper nouns, codes and words that
+  are the same in both languages (« Blog », « Leads », « Code », error codes)
+  stay `sameInBoth`. English wording is unchanged except acronyms (« SEO »,
+  « URL », « IP Address »).
 - **FR-015**: Changing language MUST NOT change permissions, data, saved
   settings, page content, or published pages.
 **Visitor texts** (decided 2026-10-28: in scope)

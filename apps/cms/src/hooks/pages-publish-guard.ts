@@ -5,8 +5,9 @@ import { APIError } from "payload";
  * T033 (FR-002a, FR-003), extended by 004-page-types (FR-003/FR-004/FR-005/FR-006/FR-007) —
  * a page may only move to `published` when:
  *  - `subscription` pages: exactly one lead-form block, a fully configured
- *    form (one email field, every field named/labelled, the consent/privacy
- *    settings set) — unchanged from 001/003;
+ *    form (one email field, every field named/labelled, a success message
+ *    and a consent text; a privacy version only with a form's own privacy
+ *    address — 021: empty = the domain's policy);
  *  - `free`/`confirmation` pages: **zero** lead-form blocks, and NONE of the
  *    form-configuration checks apply (FR-007) — a page with no lead-gen
  *    purpose has no lead-gen form to configure;
@@ -84,8 +85,16 @@ export const publishGuard: CollectionBeforeChangeHook = async ({ data, originalD
     const emailFields = fields.filter((f) => f.type === "email");
     if (emailFields.length !== 1) problems.push("the form must have exactly one email field");
     if (fields.some((f) => !f.name || !f.label)) problems.push("every form field needs a name and a label");
-    for (const key of ["successMessage", "consentPurposeText", "privacyNoticeUrl", "privacyNoticeVersion"] as const) {
+    for (const key of ["successMessage", "consentPurposeText"] as const) {
       if (!form[key] || String(form[key]).trim() === "") problems.push(`form setting "${key}" is required to publish`);
+    }
+    // 021-legal-pages (R6) — an empty privacyNoticeUrl means « the domain's
+    // privacy policy » (its version comes from the legal pages at submission),
+    // and the 021 migration emptied it on every page. A version is needed only
+    // with a form's own address.
+    const ownPrivacyUrl = String(form.privacyNoticeUrl ?? "").trim() !== "";
+    if (ownPrivacyUrl && String(form.privacyNoticeVersion ?? "").trim() === "") {
+      problems.push('form setting "privacyNoticeVersion" is required with an own privacyNoticeUrl');
     }
   }
 

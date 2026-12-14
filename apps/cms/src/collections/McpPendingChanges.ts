@@ -5,7 +5,6 @@ import { isMcpCaller } from "../access/mcp";
 import { MCP_PENDING_SLUG } from "../mcp/pending-constants";
 import { applyPendingEndpoint, discardPendingEndpoint } from "../mcp/pending-endpoints";
 import { isMcpEnabled } from "../mcp/switch";
-import { sameInBoth } from "../i18n";
 
 /**
  * 026-mcp-draft-writes (data-model.md, research R6; FR-016) — a change an AI
@@ -83,7 +82,7 @@ export const McpPendingChanges: CollectionConfig = {
     plural: { fr: "Modifications de l'assistant", en: "Assistant changes" },
   },
   admin: {
-    group: sameInBoth("Contents"),
+    group: { fr: "Contenus", en: "Contents" },
     defaultColumns: ["target", "kind", "changedFields", "member", "key", "state", "updatedAt"],
     // Pending ones by default; any filter of the member's own replaces it (history stays reachable).
     baseFilter: ({ req }) => (hasOwnFilter(req) ? null : { state: { equals: "pending" } }),

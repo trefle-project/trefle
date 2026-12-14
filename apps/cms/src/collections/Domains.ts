@@ -18,8 +18,9 @@ const HOSTNAME_RE = /^(?=.{1,253}$)(?!-)[a-z0-9-]{1,63}(?:\.(?!-)[a-z0-9-]{1,63}
  */
 export const Domains: CollectionConfig = {
   slug: "domains",
+  labels: { singular: { fr: "Domaine", en: "Domain" }, plural: { fr: "Domaines", en: "Domains" } },
   admin: {
-    group: sameInBoth("Contents"),
+    group: { fr: "Contenus", en: "Contents" },
     useAsTitle: "hostname",
     listSearchableFields: ["hostname", "label"],
     defaultColumns: ["hostname", "isActive", "label", "legalStatus"],
@@ -60,6 +61,7 @@ export const Domains: CollectionConfig = {
     {
       name: "hostname",
       type: "text",
+      label: { fr: "Nom d'hôte", en: "Hostname" },
       required: true,
       unique: true,
       index: true,
@@ -69,17 +71,18 @@ export const Domains: CollectionConfig = {
           ? true
           : "Enter a bare hostname, lowercase, no scheme or path (e.g. promo.example.com or site.localhost).",
     },
-    { name: "isActive", type: "checkbox", defaultValue: true, admin: { description: sameInBoth("Inactive ⇒ the renderer returns not-found for this host.") } },
-    { name: "label", type: "text", admin: { description: sameInBoth("Admin-facing name.") } },
+    { name: "isActive", type: "checkbox", label: { fr: "Actif", en: "Is Active" }, defaultValue: true, admin: { description: { fr: "Inactif ⇒ le site répond « page introuvable » pour ce nom d'hôte.", en: "Inactive ⇒ the renderer returns not-found for this host." } } },
+    { name: "label", type: "text", label: { fr: "Libellé", en: "Label" }, admin: { description: { fr: "Nom affiché dans l'admin.", en: "Admin-facing name." } } },
     {
       // 005-content-language-tagging, FR-006 — optional; pre-fills a new
       // page's `language` in the creation wizard when this domain is
       // chosen there. No effect on pages that already exist.
       name: "defaultLanguage",
       type: "relationship",
+      label: { fr: "Langue par défaut", en: "Default Language" },
       relationTo: "languages",
       filterOptions: { isActive: { equals: true } },
-      admin: { description: sameInBoth("Pre-fills the language of a new page created under this domain.") },
+      admin: { description: { fr: "Langue proposée par défaut pour une nouvelle page de ce domaine.", en: "Pre-fills the language of a new page created under this domain." } },
     },
     {
       // 006-double-optin-email, FR-006/FR-007 — optional; used as the
@@ -88,29 +91,33 @@ export const Domains: CollectionConfig = {
       // default sender (SMTP_FROM) — no error, no admin action required.
       name: "senderName",
       type: "text",
-      admin: { description: sameInBoth("Outgoing email display name, e.g. \"Trefle\". Optional.") },
+      label: { fr: "Nom de l'expéditeur", en: "Sender Name" },
+      admin: { description: { fr: "Nom d'expéditeur affiché, ex. « Trefle ». Facultatif.", en: "Outgoing email display name, e.g. \"Trefle\". Optional." } },
     },
     {
       name: "senderEmail",
       type: "email",
-      admin: { description: sameInBoth("Outgoing email address for this domain's opt-in confirmation emails. Optional — falls back to the platform default.") },
+      label: { fr: "E-mail de l'expéditeur", en: "Sender Email" },
+      admin: { description: { fr: "Adresse d'envoi des e-mails de confirmation (opt-in) de ce domaine. Facultatif — sinon l'adresse par défaut de la plateforme.", en: "Outgoing email address for this domain's opt-in confirmation emails. Optional — falls back to the platform default." } },
     },
     {
       name: "branding",
       type: "group",
+      label: { fr: "Identité visuelle", en: "Branding" },
       fields: [
-        { name: "faviconUrl", type: "text" },
-        { name: "defaultOgImage", type: "relationship", relationTo: "media" },
-        { name: "themeTokens", type: "json" },
+        { name: "faviconUrl", type: "text", label: { fr: "URL du favicon", en: "Favicon URL" } },
+        { name: "defaultOgImage", type: "relationship", label: { fr: "Image de partage par défaut", en: "Default OG Image" }, relationTo: "media" },
+        { name: "themeTokens", type: "json", label: { fr: "Jetons de thème", en: "Theme Tokens" } },
       ],
     },
-    { name: "notFoundPagePath", type: "text", admin: { description: sameInBoth("Optional path to serve for unmatched paths on this host.") } },
+    { name: "notFoundPagePath", type: "text", label: { fr: "Chemin de la page introuvable (404)", en: "Not Found Page Path" }, admin: { description: { fr: "Facultatif : chemin de la page affichée quand une adresse de ce domaine n'existe pas.", en: "Optional path to serve for unmatched paths on this host." } } },
     {
       // 007-gtm-tagging, FR-001/FR-002/FR-012 — per-domain, optional. Empty
       // ⇒ the renderer loads no GTM snippet for this domain, no error.
       name: "gtmContainerId",
       type: "text",
-      admin: { description: sameInBoth("Google Tag Manager container id (e.g. GTM-ABC1234). Empty ⇒ no GTM snippet on this domain's pages.") },
+      label: { fr: "Identifiant du conteneur GTM", en: "GTM Container Id" },
+      admin: { description: { fr: "Identifiant du conteneur Google Tag Manager (ex. GTM-ABC1234). Vide ⇒ pas de GTM sur les pages de ce domaine.", en: "Google Tag Manager container id (e.g. GTM-ABC1234). Empty ⇒ no GTM snippet on this domain's pages." } },
       hooks: { beforeValidate: [({ value }) => normalizeGtmContainerId(value)] },
       validate: (value: unknown) => validateGtmContainerId(value),
     },
@@ -120,8 +127,9 @@ export const Domains: CollectionConfig = {
       // container configured yet. Defaults to the safer (shown) state.
       name: "consentBannerEnabled",
       type: "checkbox",
+      label: { fr: "Bandeau de consentement", en: "Consent Banner Enabled" },
       defaultValue: true,
-      admin: { description: sameInBoth("Show the cookie-consent banner on this domain. Independent of the GTM container id above.") },
+      admin: { description: { fr: "Afficher le bandeau de consentement aux cookies sur ce domaine. Indépendant de l'identifiant GTM ci-dessus.", en: "Show the cookie-consent banner on this domain. Independent of the GTM container id above." } },
     },
     {
       // 015-penpot-site-import, User Story 4 (FR-024–FR-028) — Google Fonts
@@ -200,7 +208,7 @@ export const Domains: CollectionConfig = {
       type: "array",
       admin: { description: { fr: "Un paragraphe par langue ajouté à la place de {{extra}} dans la politique et dans les mentions légales (par exemple un autre prestataire du propriétaire).", en: "One paragraph per language, added in place of {{extra}} in the policy and in the legal notice (for example another provider of the owner)." } },
       fields: [
-        { name: "language", type: "relationship", relationTo: "languages", required: true, filterOptions: { isActive: { equals: true } } },
+        { name: "language", type: "relationship", label: { fr: "Langue", en: "Language" }, relationTo: "languages", required: true, filterOptions: { isActive: { equals: true } } },
         { name: "privacyParagraph", label: { fr: "Politique de confidentialité", en: "Privacy policy" }, type: "richText" },
         { name: "noticeParagraph", label: { fr: "Mentions légales", en: "Legal notice" }, type: "richText" },
       ],

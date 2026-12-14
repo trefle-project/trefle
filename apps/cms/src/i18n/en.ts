@@ -500,6 +500,7 @@ export const en: Catalogue<typeof fr> = {
     totpHint: "Also save the key shown under the QR code in the team's password manager: it is your backup if you lose your phone. If you ever use it, set up your two-factor authentication again afterwards: the old key will no longer work. The name shown in the app is the operator's name at the time of enrolment: an older enrolment keeps the old name.",
   },
   editor: {
+    fieldLabel: "Page content (blocks)",
     blockHero: "Hero",
     blockText: "Text",
     blockImage: "Image",

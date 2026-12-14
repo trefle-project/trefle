@@ -21,7 +21,7 @@ const system: { create: FieldAccess; update: FieldAccess } = { create: () => fal
 
 export const PageImports: CollectionConfig = {
   slug: "page-imports",
-  labels: { singular: sameInBoth("Pages Import"), plural: sameInBoth("Pages Import") },
+  labels: { singular: { fr: "Import de pages", en: "Pages Import" }, plural: { fr: "Import de pages", en: "Pages Import" } },
   admin: {
     group: sameInBoth("Imports"),
     // `title` (the new page's title), not `sourceUrl`: an import from a saved

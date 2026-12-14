@@ -15,7 +15,7 @@ import { sameInBoth } from "../i18n";
  */
 export const DataSubjectRequests: CollectionConfig = {
   slug: "data-subject-requests",
-  labels: { singular: sameInBoth("Data-subject request"), plural: sameInBoth("Data-subject requests") },
+  labels: { singular: { fr: "Demande RGPD", en: "Data-subject request" }, plural: { fr: "Demandes RGPD", en: "Data-subject requests" } },
   admin: {
     group: sameInBoth("Leads"),
     useAsTitle: "email",
@@ -52,32 +52,34 @@ export const DataSubjectRequests: CollectionConfig = {
   fields: [
     // Required at creation (enforced by the UI / recording flow); cleared to
     // null by the dsr-complete hook once an erasure it covers is done (FR-027).
-    { name: "email", type: "email" },
+    { name: "email", type: "email", label: { fr: "E-mail", en: "Email" } },
     {
       name: "type",
       type: "select",
+      label: { fr: "Type", en: "Type" },
       required: true,
       options: [
-        { label: sameInBoth("Access"), value: "access" },
-        { label: sameInBoth("Portability"), value: "portability" },
+        { label: { fr: "Accès", en: "Access" }, value: "access" },
+        { label: { fr: "Portabilité", en: "Portability" }, value: "portability" },
         { label: sameInBoth("Rectification"), value: "rectification" },
-        { label: sameInBoth("Erasure"), value: "erasure" },
+        { label: { fr: "Effacement", en: "Erasure" }, value: "erasure" },
       ],
     },
     {
       name: "status",
       type: "select",
+      label: { fr: "Statut", en: "Status" },
       required: true,
       defaultValue: "received",
       options: [
-        { label: sameInBoth("Received"), value: "received" },
-        { label: sameInBoth("In progress"), value: "in_progress" },
-        { label: sameInBoth("Completed"), value: "completed" },
+        { label: { fr: "Reçue", en: "Received" }, value: "received" },
+        { label: { fr: "En cours", en: "In progress" }, value: "in_progress" },
+        { label: { fr: "Traitée", en: "Completed" }, value: "completed" },
       ],
     },
-    { name: "receivedAt", type: "date", required: true, defaultValue: () => new Date().toISOString() },
-    { name: "completedAt", type: "date", admin: { readOnly: true } },
-    { name: "notes", type: "textarea", admin: { description: sameInBoth("Non-personal handling notes.") } },
-    { name: "resultRef", type: "text", admin: { readOnly: true, description: sameInBoth("Pointer to the generated export, if any.") } },
+    { name: "receivedAt", type: "date", label: { fr: "Reçue le", en: "Received At" }, required: true, defaultValue: () => new Date().toISOString() },
+    { name: "completedAt", type: "date", label: { fr: "Traitée le", en: "Completed At" }, admin: { readOnly: true } },
+    { name: "notes", type: "textarea", label: { fr: "Notes", en: "Notes" }, admin: { description: { fr: "Notes de traitement, sans donnée personnelle.", en: "Non-personal handling notes." } } },
+    { name: "resultRef", type: "text", label: { fr: "Référence du résultat", en: "Result Ref" }, admin: { readOnly: true, description: { fr: "Lien vers l'export généré, s'il existe.", en: "Pointer to the generated export, if any." } } },
   ],
 };

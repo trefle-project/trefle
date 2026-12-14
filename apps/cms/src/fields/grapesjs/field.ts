@@ -1,6 +1,5 @@
 import type { Field } from "payload";
 
-import { sameInBoth } from "../../i18n";
 
 import { STARTER_TEMPLATES } from "./starterTemplates";
 
@@ -30,6 +29,7 @@ const STARTER = STARTER_TEMPLATES.subscription[0];
 export const builderField: Field = {
   name: "builder",
   type: "group",
+  label: { fr: "Éditeur", en: "Builder" },
   fields: [
     {
       name: "projectData",
@@ -46,7 +46,8 @@ export const builderField: Field = {
     {
       name: "blockCount",
       type: "json",
-      admin: { readOnly: true, description: sameInBoth("Auto-computed from the block editor.") },
+      label: { fr: "Nombre de blocs", en: "Block Count" },
+      admin: { readOnly: true, description: { fr: "Calculé automatiquement par l'éditeur de blocs.", en: "Auto-computed from the block editor." } },
     },
   ],
 };

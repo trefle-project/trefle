@@ -2,6 +2,9 @@
 
 ## Start here
 
+- [User guide](user-guide/README.md) ([French](user-guide/README.fr.md))
+  — the admin step by step, one task per chapter, from your invitation to a
+  published page, leads, A/B tests and the blog.
 - [Features](features.md) — everything Trefle does, by area, with links to
   the specifications.
 - [README](../README.md) — run Trefle locally, tests, deployment.

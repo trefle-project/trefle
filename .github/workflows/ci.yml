@@ -13,6 +13,8 @@ jobs:
   static:
     name: lint · typecheck · unit
     runs-on: ubuntu-latest
+    # Usually ~5 min; without a limit a hung step runs for 6 hours.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -23,6 +25,9 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # 027-illustrated-docs: guide links, alt text, image budgets, French twins, shot list.
+      - run: npm run test:docs
+      - run: npm run docs:check
       - name: Build apps
         run: |
           npm run --workspace @trefle/cms build
@@ -39,6 +44,9 @@ jobs:
   e2e:
     name: full stack (containers) + Playwright
     runs-on: ubuntu-latest
+    # Usually 12–18 min. A stalled image download hung « Bring the whole stack
+    # up » for 20+ min on 2026-12-14 (PR #180); fail fast and re-run instead.
+    timeout-minutes: 45
     needs: static
     steps:
       - name: Free disk space
@@ -55,6 +63,8 @@ jobs:
         # A throwaway env: the template plus generated dev secrets.
         run: infra/dev-env.sh
       - name: Bring the whole stack up (production images)
+        # Usually ~5 min (builds + pulls + health checks).
+        timeout-minutes: 20
         env:
           # 015 domain fonts: never call Google from CI (import-fixture stands in).
           GOOGLE_FONTS_CSS_URL: http://import-fixture/css2

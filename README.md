@@ -15,6 +15,25 @@ can read, run and build on.
 
 → **[Full feature description](docs/features.md)**
 
+## A quick tour
+
+![Opening a page from the Pages list, changing its headline in the editor, then previewing it](docs/images/tour.webp)
+
+Every page of every domain sits in one list, with its domain, path and status:
+
+![The Pages list with title, domain, path, status, page type and date columns](docs/images/tour-pages-list.webp)
+
+Pages are built in a visual editor. Select an element to change its text or style:
+
+![The visual editor with a headline selected and the style panel open](docs/images/tour-editor.webp)
+
+Once published, visitors see a fast page with its lead form and cookie banner:
+
+![A published landing page with its lead form, as visitors see it](docs/images/tour-published-page.webp)
+
+To learn the admin step by step, read the [user guide](docs/user-guide/README.md)
+([français](docs/user-guide/README.fr.md)).
+
 ## Highlights
 
 - **Visual editor** (GrapesJS in a Payload 3 admin): sections, columns,

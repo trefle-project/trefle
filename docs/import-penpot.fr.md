@@ -119,6 +119,8 @@ Penpot 2 et peser **100 Mo au plus** (allégez les images si besoin).
 
 ## Importer dans Trefle
 
+![La première étape de l'import Penpot : choisir le domaine du site (*Site domain*), puis *Continue*](images/penpot-import.webp)
+
 Cliquez sur **« Importer un site Penpot »** (liste des pages, ou fiche du
 domaine). L'assistant compte quatre étapes.
 

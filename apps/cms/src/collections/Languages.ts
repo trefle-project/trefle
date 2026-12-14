@@ -2,7 +2,6 @@ import type { CollectionConfig } from "payload";
 
 import { isAdmin, isStaffOrService } from "../access";
 import { preventDeleteIfReferenced, preventLastActiveDeactivation } from "../hooks/languages-lifecycle";
-import { sameInBoth } from "../i18n";
 
 const CODE_RE = /^[a-z]{2}$/;
 
@@ -21,7 +20,8 @@ const CODE_RE = /^[a-z]{2}$/;
  */
 export const Languages: CollectionConfig = {
   slug: "languages",
-  admin: { group: sameInBoth("Settings"), useAsTitle: "label", defaultColumns: ["code", "label", "isActive"], listSearchableFields: ["code", "label"] },
+  labels: { singular: { fr: "Langue", en: "Language" }, plural: { fr: "Langues", en: "Languages" } },
+  admin: { group: { fr: "Réglages", en: "Settings" }, useAsTitle: "label", defaultColumns: ["code", "label", "isActive"], listSearchableFields: ["code", "label"] },
   access: {
     read: isStaffOrService,
     create: isAdmin,
@@ -36,20 +36,22 @@ export const Languages: CollectionConfig = {
     {
       name: "code",
       type: "text",
+      label: { fr: "Code", en: "Code" },
       required: true,
       unique: true,
       index: true,
-      admin: { description: sameInBoth("ISO 639-1, e.g. fr, en, es, de.") },
+      admin: { description: { fr: "ISO 639-1, ex. fr, en, es, de.", en: "ISO 639-1, e.g. fr, en, es, de." } },
       hooks: { beforeValidate: [({ value }) => (typeof value === "string" ? value.trim().toLowerCase() : value)] },
       validate: (value: unknown) =>
         typeof value === "string" && CODE_RE.test(value) ? true : "Enter a two-letter lowercase ISO 639-1 code (e.g. fr, en, es, de).",
     },
-    { name: "label", type: "text", required: true, admin: { description: sameInBoth("Human-readable display name (e.g. Français).") } },
+    { name: "label", type: "text", label: { fr: "Libellé", en: "Label" }, required: true, admin: { description: { fr: "Nom affiché (ex. Français).", en: "Human-readable display name (e.g. Français)." } } },
     {
       name: "isActive",
       type: "checkbox",
+      label: { fr: "Actif", en: "Is Active" },
       defaultValue: true,
-      admin: { description: sameInBoth("Inactive ⇒ no longer offered for a new page/domain selection; existing references are unaffected.") },
+      admin: { description: { fr: "Inactive ⇒ n'est plus proposée pour une nouvelle page ou un nouveau domaine ; les usages existants ne changent pas.", en: "Inactive ⇒ no longer offered for a new page/domain selection; existing references are unaffected." } },
     },
   ],
 };

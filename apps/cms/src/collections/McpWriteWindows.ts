@@ -4,7 +4,6 @@ import { adminOrOwn } from "../access";
 import { isMcpEnabled } from "../mcp/switch";
 import { closeWindowEndpoint, openWindowEndpoint } from "../mcp/window-endpoints";
 import { MCP_WINDOWS_SLUG } from "../mcp/window-constants";
-import { sameInBoth } from "../i18n";
 
 /**
  * 026-mcp-draft-writes (data-model.md, research R3–R5, R9) — a period during
@@ -26,7 +25,7 @@ export const McpWriteWindows: CollectionConfig = {
     plural: { fr: "Accès assistant", en: "Assistant access" },
   },
   admin: {
-    group: sameInBoth("Settings"),
+    group: { fr: "Réglages", en: "Settings" },
     useAsTitle: "openedAt",
     defaultColumns: ["key", "member", "openedAt", "endsAt", "writes", "closedAt"],
     description: {

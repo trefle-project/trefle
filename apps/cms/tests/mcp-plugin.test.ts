@@ -143,7 +143,7 @@ describe("what the plugin exposes (T015, contracts/mcp-tools.md)", () => {
     expect(sections).toHaveLength(7);
     for (const section of sections) {
       const label = section.label as { fr: string; en: string };
-      expect(label.fr, JSON.stringify(label)).not.toMatch(/^[A-Z][a-z]+[A-Z]|-/); // a real name, not the plugin's slug
+      expect(label.fr, JSON.stringify(label)).not.toMatch(/^[A-Za-z][a-z]+[A-Z]|^[a-z]+-[a-z-]+$/); // a real name, not the plugin's slug
       const boxes = section.fields![0]!.fields!;
       expect(boxes.map((b) => [b.name, b.defaultValue])).toEqual([["find", true]]);
     }

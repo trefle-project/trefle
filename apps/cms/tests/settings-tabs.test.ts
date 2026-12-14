@@ -14,8 +14,8 @@ type F = { type?: string; name?: string; label?: unknown; tabs?: { label: { fr: 
 describe("Settings tabs", () => {
   const tabs = (Settings.fields as F[]).find((f) => f.type === "tabs")!;
 
-  it("are « Général », « Entités légales », « Textes légaux », « Consents default », unnamed", () => {
-    expect(tabs.tabs!.map((t) => t.label.fr)).toEqual(["Général", "Entités légales", "Textes légaux", "Consents default"]);
+  it("are « Général », « Entités légales », « Textes légaux », « Consentements par défaut », unnamed", () => {
+    expect(tabs.tabs!.map((t) => t.label.fr)).toEqual(["Général", "Entités légales", "Textes légaux", "Consentements par défaut"]);
     expect(tabs.tabs!.map((t) => t.label.en)).toEqual(["General", "Legal entities", "Legal texts", "Consents default"]);
     expect(tabs.tabs!.every((t) => t.name === undefined)).toBe(true);
   });
@@ -25,7 +25,7 @@ describe("Settings tabs", () => {
     expect(byTab["Général"]).toEqual(expect.arrayContaining(["retentionMonths", "adminTimezone", "exportConsentedOnlyByDefault", "importMonthlyCapEur", "importDefaultUserBudgetEur", "importUsdToEurRate", "senderEmail", "notifyOnNewLead", "notifyEmails", "defaultPrivacyNoticeUrl", "defaultPrivacyNoticeVersion"]));
     expect(byTab["Entités légales"]).toEqual(["operatorLegalStatus", "operator", "suppliers"]);
     expect(byTab["Textes légaux"]).toEqual(["legalTexts"]);
-    expect(byTab["Consents default"]).toEqual(["defaultConsentPurposeText", "cookieBannerTranslations"]);
+    expect(byTab["Consentements par défaut"]).toEqual(["defaultConsentPurposeText", "cookieBannerTranslations"]);
     expect((Settings.fields as F[]).filter((f) => f.type !== "tabs")).toEqual([]);
   });
 

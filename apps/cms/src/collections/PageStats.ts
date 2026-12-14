@@ -2,7 +2,6 @@ import type { CollectionConfig } from "payload";
 
 import { isAdminOrEditor } from "../access";
 import { pageStatsExportEndpoint, pageStatsSeriesEndpoint } from "../endpoints/pageStatsReport";
-import { sameInBoth } from "../i18n";
 
 /**
  * Per-page daily counters (T039, FR-037 / SC-009). One row per (page, date).
@@ -11,9 +10,9 @@ import { sameInBoth } from "../i18n";
  */
 export const PageStats: CollectionConfig = {
   slug: "page-stats",
-  labels: { singular: sameInBoth("Pages Stats"), plural: sameInBoth("Pages Stats") },
+  labels: { singular: { fr: "Statistiques des pages", en: "Pages Stats" }, plural: { fr: "Statistiques des pages", en: "Pages Stats" } },
   admin: {
-    group: sameInBoth("Reports"),
+    group: { fr: "Rapports", en: "Reports" },
     useAsTitle: "date",
     components: {
       // 022-ux-improvement (US1) — one row per page with its totals over the
@@ -35,9 +34,9 @@ export const PageStats: CollectionConfig = {
     // 022-ux-improvement (US1, spec FR-004) — not required: deleting a page
     // keeps its counters (page → null by the FK) so Pages Stats can sum them
     // on one « Pages supprimées » row; they used to be deleted with the page.
-    { name: "page", type: "relationship", relationTo: "pages" },
-    { name: "date", type: "date", required: true, admin: { date: { pickerAppearance: "dayOnly" } } },
-    { name: "views", type: "number", defaultValue: 0, required: true },
-    { name: "submissions", type: "number", defaultValue: 0, required: true },
+    { name: "page", type: "relationship", label: { fr: "Page", en: "Page" }, relationTo: "pages" },
+    { name: "date", type: "date", label: { fr: "Date", en: "Date" }, required: true, admin: { date: { pickerAppearance: "dayOnly" } } },
+    { name: "views", type: "number", label: { fr: "Vues", en: "Views" }, defaultValue: 0, required: true },
+    { name: "submissions", type: "number", label: { fr: "Envois", en: "Submissions" }, defaultValue: 0, required: true },
   ],
 };

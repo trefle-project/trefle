@@ -94,6 +94,13 @@ et toutes les anciennes adresses qui menaient à lui, vers l'accueil du blog.
   (`url("…")`) ; elle passe par ImgProxy comme sur les pages.
 - La police du texte est la première des **Polices du domaine**.
 
+![L'onglet Blog d'un domaine : le logo du blog et la zone CSS du blog](images/blog-css.webp)
+
+Le résultat sur le blog public : le logo, les couleurs et les polices
+viennent de ces réglages.
+
+![Le blog public de www.chtiguevara.org avec son logo et son propre style](images/blog-public.webp)
+
 Classes disponibles :
 
 | Classe | Élément |
@@ -111,6 +118,8 @@ Classes disponibles :
 | `trefle-legal-footer` | le pied de page légal |
 
 ## Importer un blog WordPress
+
+![Un nouvel import WordPress : choisir le domaine et enregistrer, puis envoyer le fichier d'export](images/wordpress-import.webp)
 
 1. Dans WordPress : **Outils → Exporter → Tout le contenu**. Sur
    WordPress.com l'export arrive en `.zip` (par e-mail ou téléchargement) :

@@ -21,6 +21,8 @@ to replace.
 
 ## Filling the slides
 
+![A carousel in the editor, with its toolbar buttons to go to the previous or next slide and add one, and the « Slide 1 / 3 » counter](images/carousel-editor.webp)
+
 The editor shows **one slide at a time**. The grey bar above it says which:
 « Diapositive 2 / 4 » (slide 2 of 4).
 

@@ -20,7 +20,7 @@ const system: { create: FieldAccess; update: FieldAccess } = { create: () => fal
 
 export const SiteImports: CollectionConfig = {
   slug: "site-imports",
-  labels: { singular: sameInBoth("Penpot Import"), plural: sameInBoth("Penpot Import") },
+  labels: { singular: { fr: "Import Penpot", en: "Penpot Import" }, plural: { fr: "Import Penpot", en: "Penpot Import" } },
   admin: {
     group: sameInBoth("Imports"),
     useAsTitle: "fileName",
@@ -78,7 +78,7 @@ export const SiteImports: CollectionConfig = {
       access: system,
       fields: [
         // Not `id`: Payload doesn't store a group sub-field named `id`.
-        { name: "pageId", type: "text", access: system },
+        { name: "pageId", type: "text", label: { fr: "Identifiant de la page Penpot", en: "Page Id" }, access: system },
         { name: "name", label: { fr: "Nom", en: "Name" }, type: "text", access: system },
       ],
     },
@@ -98,7 +98,7 @@ export const SiteImports: CollectionConfig = {
       access: system,
       admin: { components: { Cell: "@/components/SiteImportPagesCell#default" } },
       fields: [
-        { name: "boardId", type: "text", required: true, access: system },
+        { name: "boardId", type: "text", label: { fr: "Identifiant du board", en: "Board Id" }, required: true, access: system },
         { name: "name", label: sameInBoth("Board"), type: "text", required: true, access: system },
         { name: "path", label: { fr: "Adresse", en: "Address" }, type: "text", required: true, access: system, validate: validatePagePath },
         { name: "page", label: { fr: "Brouillon créé", en: "Draft created" }, type: "relationship", relationTo: "pages", access: system },

@@ -52,7 +52,7 @@ export const Redirects: CollectionConfig = {
     ],
   },
   fields: [
-    { name: "domain", type: "relationship", relationTo: "domains", required: true, index: true },
+    { name: "domain", type: "relationship", label: { fr: "Domaine", en: "Domain" }, relationTo: "domains", required: true, index: true },
     {
       name: "from",
       label: { fr: "Ancienne adresse", en: "Old address" },
@@ -71,6 +71,7 @@ export const Redirects: CollectionConfig = {
     {
       name: "source",
       type: "select",
+      label: { fr: "Source", en: "Source" },
       required: true,
       defaultValue: "manual",
       options: [

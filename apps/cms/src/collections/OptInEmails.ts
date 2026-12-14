@@ -2,7 +2,6 @@ import type { CollectionConfig } from "payload";
 
 import { isAdminOrEditor, isStaffOrService } from "../access";
 import { preventDeleteIfReferenced } from "../hooks/optin-emails-lifecycle";
-import { sameInBoth } from "../i18n";
 
 const CONFIRM_URL_PLACEHOLDER = "{{confirmUrl}}";
 
@@ -18,8 +17,8 @@ const CONFIRM_URL_PLACEHOLDER = "{{confirmUrl}}";
  */
 export const OptInEmails: CollectionConfig = {
   slug: "opt-in-emails",
-  labels: { singular: sameInBoth("Conf. email"), plural: sameInBoth("Conf. emails") },
-  admin: { group: sameInBoth("Contents"), useAsTitle: "subject", defaultColumns: ["subject", "language"], listSearchableFields: ["subject", "body"] },
+  labels: { singular: { fr: "E-mail de conf.", en: "Conf. email" }, plural: { fr: "E-mails de conf.", en: "Conf. emails" } },
+  admin: { group: { fr: "Contenus", en: "Contents" }, useAsTitle: "subject", defaultColumns: ["subject", "language"], listSearchableFields: ["subject", "body"] },
   access: {
     read: isStaffOrService,
     create: isAdminOrEditor,
@@ -30,15 +29,17 @@ export const OptInEmails: CollectionConfig = {
     beforeDelete: [preventDeleteIfReferenced],
   },
   fields: [
-    { name: "subject", type: "text", required: true },
+    { name: "subject", type: "text", label: { fr: "Objet", en: "Subject" }, required: true },
     {
       name: "body",
       type: "textarea",
+      label: { fr: "Corps", en: "Body" },
       required: true,
       admin: {
-        description: sameInBoth(
-          `Sent as-is as the email's HTML body. Must contain the literal ${CONFIRM_URL_PLACEHOLDER} placeholder — it's replaced with the lead's own confirmation link at send time.`,
-        ),
+        description: {
+          fr: `Envoyé tel quel comme corps HTML de l'e-mail. Doit contenir le texte ${CONFIRM_URL_PLACEHOLDER}, remplacé à l'envoi par le lien de confirmation propre au lead.`,
+          en: `Sent as-is as the email's HTML body. Must contain the literal ${CONFIRM_URL_PLACEHOLDER} placeholder — it's replaced with the lead's own confirmation link at send time.`,
+        },
       },
       validate: (value: unknown) =>
         typeof value === "string" && value.includes(CONFIRM_URL_PLACEHOLDER)
@@ -48,10 +49,11 @@ export const OptInEmails: CollectionConfig = {
     {
       name: "language",
       type: "relationship",
+      label: { fr: "Langue", en: "Language" },
       relationTo: "languages",
       required: true,
       filterOptions: { isActive: { equals: true } },
-      admin: { description: sameInBoth("Must match the language of any page this is attached to.") },
+      admin: { description: { fr: "Doit être la langue des pages auxquelles cet e-mail est rattaché.", en: "Must match the language of any page this is attached to." } },
     },
   ],
 };

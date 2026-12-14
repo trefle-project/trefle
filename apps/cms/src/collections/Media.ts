@@ -33,8 +33,9 @@ export const clearAltPendingOnDescribe: CollectionBeforeChangeHook = ({ data }) 
  */
 export const Media: CollectionConfig = {
   slug: "media",
+  labels: { singular: { fr: "Média", en: "Media" }, plural: { fr: "Médias", en: "Media" } },
   admin: {
-    group: sameInBoth("Contents"),
+    group: { fr: "Contenus", en: "Contents" },
     listSearchableFields: ["filename", "alt"],
     // 012-url-page-import — "À décrire" shows which imported images still need
     // a description; the list's filter ("À décrire" is true) finds them all.
@@ -85,10 +86,11 @@ export const Media: CollectionConfig = {
     {
       name: "alt",
       type: "text",
+      label: { fr: "Texte alternatif", en: "Alt" },
       // Required, except for an image imported without a source description
       // and flagged "À décrire" (FR-013): manual uploads still need one.
       validate: validateAlt,
-      admin: { description: sameInBoth("Describe the image for screen readers and SEO.") },
+      admin: { description: { fr: "Décrivez l'image pour les lecteurs d'écran et le référencement.", en: "Describe the image for screen readers and SEO." } },
     },
     {
       name: "altPending",
@@ -116,7 +118,7 @@ export const Media: CollectionConfig = {
       type: "array",
       access: { create: () => false, update: () => false },
       admin: { hidden: true, readOnly: true },
-      fields: [{ name: "filename", type: "text", required: true }],
+      fields: [{ name: "filename", type: "text", label: { fr: "Nom de fichier", en: "Filename" }, required: true }],
     },
   ],
 };
