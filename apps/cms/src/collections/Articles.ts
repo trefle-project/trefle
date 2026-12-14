@@ -65,23 +65,25 @@ export const Articles: CollectionConfig = {
       },
       fields: [
         { name: "authorName", label: { fr: "Auteur", en: "Author" }, type: "text", required: true, admin: { readOnly: true } },
-        { name: "date", type: "date", required: true, admin: { readOnly: true } },
+        { name: "date", type: "date", label: { fr: "Date", en: "Date" }, required: true, admin: { readOnly: true } },
         { name: "text", label: { fr: "Texte", en: "Text" }, type: "textarea", required: true, admin: { readOnly: true } },
       ],
     },
     {
       name: "seo",
       type: "group",
+      label: { fr: "SEO", en: "SEO" },
       fields: [
-        { name: "metaTitle", type: "text" },
-        { name: "metaDescription", type: "textarea" },
+        { name: "metaTitle", type: "text", label: { fr: "Titre SEO", en: "Meta Title" } },
+        { name: "metaDescription", type: "textarea", label: { fr: "Description SEO", en: "Meta Description" } },
       ],
     },
     // --- Sidebar -------------------------------------------------------------
-    { name: "domain", type: "relationship", relationTo: "domains", required: true, index: true, admin: { position: "sidebar" } },
+    { name: "domain", type: "relationship", label: { fr: "Domaine", en: "Domain" }, relationTo: "domains", required: true, index: true, admin: { position: "sidebar" } },
     {
       name: "status",
       type: "select",
+      label: { fr: "Statut", en: "Status" },
       required: true,
       defaultValue: "draft",
       options: [
@@ -131,10 +133,11 @@ export const Articles: CollectionConfig = {
       admin: { position: "sidebar", readOnly: true },
     },
     { name: "authorName", label: { fr: "Auteur", en: "Author" }, type: "text", admin: { position: "sidebar" } },
-    { name: "language", type: "relationship", relationTo: "languages", filterOptions: { isActive: { equals: true } }, admin: { position: "sidebar" } },
+    { name: "language", type: "relationship", label: { fr: "Langue", en: "Language" }, relationTo: "languages", filterOptions: { isActive: { equals: true } }, admin: { position: "sidebar" } },
     {
       name: "format",
       type: "select",
+      label: { fr: "Format", en: "Format" },
       defaultValue: "standard",
       options: [
         { label: { fr: "Standard", en: "Standard" }, value: "standard" },
@@ -157,11 +160,12 @@ export const Articles: CollectionConfig = {
       // item on re-import. (Not `id`: Payload reserves it, a query on `origin.id` fails.)
       name: "origin",
       type: "group",
+      label: { fr: "Origine", en: "Origin" },
       admin: { position: "sidebar", readOnly: true, condition: (data) => Boolean(data?.origin?.externalId) },
       fields: [
-        { name: "system", type: "text" },
-        { name: "externalId", type: "text", index: true },
-        { name: "url", type: "text" },
+        { name: "system", type: "text", label: { fr: "Système", en: "System" } },
+        { name: "externalId", type: "text", label: { fr: "Identifiant externe", en: "External Id" }, index: true },
+        { name: "url", type: "text", label: { fr: "URL", en: "URL" } },
       ],
     },
     // 026-mcp-draft-writes (FR-022)

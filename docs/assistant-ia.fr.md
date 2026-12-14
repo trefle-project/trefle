@@ -18,6 +18,8 @@ clé : il ne voit rien que ce membre ne verrait pas dans l'admin.
 
 ## Avant de commencer
 
+![L'écran d'une clé d'accès IA : la clé masquée, le membre, le libellé, et une case *Read* (*Lecture*) par type de contenu](images/ai-key-edit.webp)
+
 1. **Une clé d'accès.** Un administrateur la crée pour vous dans
    **Settings → Clés d'accès IA** (expiration : 30 jours par défaut, 90 au
    plus) et vous la transmet par le gestionnaire de mots de passe. Elle

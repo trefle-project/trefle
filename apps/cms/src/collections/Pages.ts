@@ -18,7 +18,6 @@ import { pageRevalidate, pageRevalidateOnDelete } from "../hooks/pages-revalidat
 import { publishGuard } from "../hooks/pages-publish-guard";
 import { pageConflictCheckEndpoint } from "../endpoints/pageConflictCheck";
 import { createTestVariantEndpoint } from "../endpoints/createTestVariant";
-import { sameInBoth } from "../i18n";
 import { discardPendingOnDelete, discardPendingOnUnpublish } from "../hooks/mcp-pending-target";
 
 /**
@@ -29,12 +28,13 @@ import { discardPendingOnDelete, discardPendingOnUnpublish } from "../hooks/mcp-
  */
 export const Pages: CollectionConfig = {
   slug: "pages",
+  labels: { singular: { fr: "Page", en: "Page" }, plural: { fr: "Pages", en: "Pages" } },
   // T031a: concurrent-edit protection is Payload's built-in document locking —
   // a second editor can't open a locked doc, so there is no silent overwrite.
   // No custom version guard (the earlier attempt fought Payload's group-merge).
   lockDocuments: { duration: 300 },
   admin: {
-    group: sameInBoth("Contents"),
+    group: { fr: "Contenus", en: "Contents" },
     useAsTitle: "title",
     listSearchableFields: ["title", "path"],
     defaultColumns: ["title", "domain", "path", "status", "pageType", "updatedAt"],
@@ -162,6 +162,7 @@ export const Pages: CollectionConfig = {
     {
       name: "title",
       type: "text",
+      label: { fr: "Titre", en: "Title" },
       required: true,
       hooks: {
         // Payload's own default beforeDuplicate only touches fields marked
@@ -181,10 +182,11 @@ export const Pages: CollectionConfig = {
       // publishGuard skips their checks entirely for a document with this set.
       name: "experimentOf",
       type: "relationship",
+      label: { fr: "Variante de", en: "Experiment Of" },
       relationTo: "pages",
       admin: {
         position: "sidebar",
-        description: sameInBoth("Set automatically when this page is created as a test variant."),
+        description: { fr: "Rempli automatiquement quand cette page est créée comme variante d'un test.", en: "Set automatically when this page is created as a test variant." },
         readOnly: true,
         condition: () => false,
       },
@@ -192,19 +194,21 @@ export const Pages: CollectionConfig = {
     {
       name: "domain",
       type: "relationship",
+      label: { fr: "Domaine", en: "Domain" },
       relationTo: "domains",
       admin: {
         position: "sidebar",
-        description: sameInBoth("Required to publish."),
+        description: { fr: "Obligatoire pour publier.", en: "Required to publish." },
         condition: (data) => !data?.experimentOf,
       },
     },
     {
       name: "path",
       type: "text",
+      label: { fr: "Chemin", en: "Path" },
       admin: {
         position: "sidebar",
-        description: sameInBoth("Leading slash, unique within the domain, e.g. / or /promo-x."),
+        description: { fr: "Commence par une barre oblique, unique dans le domaine, ex. / ou /promo-x.", en: "Leading slash, unique within the domain, e.g. / or /promo-x." },
         condition: (data) => !data?.experimentOf,
       },
       hooks: {
@@ -231,11 +235,12 @@ export const Pages: CollectionConfig = {
     {
       name: "status",
       type: "select",
+      label: { fr: "Statut", en: "Status" },
       required: true,
       defaultValue: "draft",
       options: [
-        { label: sameInBoth("Draft"), value: "draft" },
-        { label: sameInBoth("Published"), value: "published" },
+        { label: { fr: "Brouillon", en: "Draft" }, value: "draft" },
+        { label: { fr: "Publiée", en: "Published" }, value: "published" },
       ],
       admin: { position: "sidebar" },
       hooks: {
@@ -249,6 +254,7 @@ export const Pages: CollectionConfig = {
     {
       name: "publishedAt",
       type: "date",
+      label: { fr: "Publiée le", en: "Published At" },
       admin: { position: "sidebar", readOnly: true },
       // Forced to draft above — clear the inherited timestamp so the field
       // doesn't show a stale "published" date on a document that isn't.
@@ -260,16 +266,17 @@ export const Pages: CollectionConfig = {
       // rule branch applies and which starter template a new page begins from.
       name: "pageType",
       type: "select",
+      label: { fr: "Type de page", en: "Page Type" },
       required: true,
       defaultValue: "subscription",
       options: [
-        { label: sameInBoth("Subscription (lead-gen form)"), value: "subscription" },
-        { label: sameInBoth("Free (no form)"), value: "free" },
-        { label: sameInBoth("Confirmation (post-submission)"), value: "confirmation" },
+        { label: { fr: "Inscription (formulaire lead)", en: "Subscription (lead-gen form)" }, value: "subscription" },
+        { label: { fr: "Libre (pas de formulaire)", en: "Free (no form)" }, value: "free" },
+        { label: { fr: "Confirmation (post-soumission)", en: "Confirmation (post-submission)" }, value: "confirmation" },
       ],
       admin: {
         position: "sidebar",
-        description: sameInBoth("Internal — never shown publicly. Determines publish requirements and the starter template."),
+        description: { fr: "Interne — jamais affiché aux visiteurs. Détermine les conditions de publication et le modèle de départ.", en: "Internal — never shown publicly. Determines publish requirements and the starter template." },
       },
     },
     {
@@ -282,12 +289,13 @@ export const Pages: CollectionConfig = {
       // PageCreateWizard.tsx); the editor can always override before saving.
       name: "language",
       type: "relationship",
+      label: { fr: "Langue", en: "Language" },
       relationTo: "languages",
       required: true,
       filterOptions: { isActive: { equals: true } },
       admin: {
         position: "sidebar",
-        description: sameInBoth("Required. Determines which language this page's leads are captured under."),
+        description: { fr: "Obligatoire. Détermine la langue sous laquelle les leads de cette page sont enregistrés.", en: "Required. Determines which language this page's leads are captured under." },
       },
     },
     {
@@ -295,11 +303,12 @@ export const Pages: CollectionConfig = {
       // never enforced by publishGuard: unset MUST remain publishable (Question 2).
       name: "confirmationPage",
       type: "relationship",
+      label: { fr: "Page de confirmation", en: "Confirmation Page" },
       relationTo: "pages",
       admin: {
         position: "sidebar",
         description:
-          sameInBoth("Optional; shown after a successful submission on this page. When unset, the generic message is used."),
+          { fr: "Facultatif ; affichée après un envoi réussi sur cette page. Sinon, le message générique est utilisé.", en: "Optional; shown after a successful submission on this page. When unset, the generic message is used." },
       },
     },
     {
@@ -313,11 +322,12 @@ export const Pages: CollectionConfig = {
       // header / spec.md Context: this is emailed content, never rendered).
       name: "optInEmail",
       type: "relationship",
+      label: { fr: "E-mail de confirmation (opt-in)", en: "Opt In Email" },
       relationTo: "opt-in-emails",
       filterOptions: ({ siblingData }) => ({ language: { equals: (siblingData as { language?: unknown })?.language } }),
       admin: {
         position: "sidebar",
-        description: sameInBoth("Optional. Sent to a lead who submits this page's form — must be in the page's own language."),
+        description: { fr: "Facultatif. Envoyé au lead qui remplit le formulaire de cette page — doit être dans la langue de la page.", en: "Optional. Sent to a lead who submits this page's form — must be in the page's own language." },
       },
       validate: validateOptInEmailLanguage,
     },
@@ -334,6 +344,7 @@ export const Pages: CollectionConfig = {
       // links the page to its import and report.
       name: "importedFrom",
       type: "relationship",
+      label: { fr: "Importée depuis", en: "Imported From" },
       relationTo: "page-imports",
       admin: {
         position: "sidebar",
@@ -348,6 +359,7 @@ export const Pages: CollectionConfig = {
       // creates; the page's report lives in that import's `boards` row.
       name: "siteImport",
       type: "relationship",
+      label: { fr: "Import Penpot", en: "Site Import" },
       relationTo: "site-imports",
       admin: {
         position: "sidebar",
@@ -361,6 +373,7 @@ export const Pages: CollectionConfig = {
       // 024-blog — set by the WordPress import on the pages it creates.
       name: "blogImport",
       type: "relationship",
+      label: { fr: "Import WordPress", en: "Blog Import" },
       relationTo: "blog-imports",
       admin: {
         position: "sidebar",
@@ -375,10 +388,11 @@ export const Pages: CollectionConfig = {
     {
       name: "seo",
       type: "group",
+      label: { fr: "SEO", en: "SEO" },
       fields: [
-        { name: "metaTitle", type: "text" },
-        { name: "metaDescription", type: "textarea" },
-        { name: "ogImage", type: "relationship", relationTo: "media" },
+        { name: "metaTitle", type: "text", label: { fr: "Titre SEO", en: "Meta Title" } },
+        { name: "metaDescription", type: "textarea", label: { fr: "Description SEO", en: "Meta Description" } },
+        { name: "ogImage", type: "relationship", label: { fr: "Image de partage", en: "OG Image" }, relationTo: "media" },
       ],
     },
     // 014-custom-code-editing — admin-only page scripts and code-block contents.

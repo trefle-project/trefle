@@ -35,6 +35,7 @@ import { sameInBoth } from "../i18n";
  */
 export const Users: CollectionConfig = {
   slug: "users",
+  labels: { singular: { fr: "Membre", en: "User" }, plural: { fr: "Membres", en: "Users" } },
   auth: {
     useAPIKey: true,
     tokenExpiration: 60 * 60 * 8,
@@ -46,7 +47,7 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: "email",
     defaultColumns: ["avatar", "email", "role", "isActive", "invitationStatus"],
-    group: sameInBoth("Settings"),
+    group: { fr: "Réglages", en: "Settings" },
     listSearchableFields: ["email", "name"],
     hidden: ({ user }) => (user as { role?: string } | null)?.role !== "admin",
   },
@@ -78,17 +79,18 @@ export const Users: CollectionConfig = {
     {
       name: "role",
       type: "select",
+      label: { fr: "Rôle", en: "Role" },
       required: true,
       defaultValue: "editor",
       saveToJWT: true,
       access: { update: adminFieldOnly },
       options: [
-        { label: sameInBoth("Administrator"), value: "admin" },
-        { label: sameInBoth("Editor"), value: "editor" },
+        { label: { fr: "Administrateur", en: "Administrator" }, value: "admin" },
+        { label: { fr: "Éditeur", en: "Editor" }, value: "editor" },
       ],
-      admin: { description: sameInBoth("Administrators manage members, settings and irreversible GDPR actions.") },
+      admin: { description: { fr: "Les administrateurs gèrent les membres, les réglages et les actions RGPD irréversibles.", en: "Administrators manage members, settings and irreversible GDPR actions." } },
     },
-    { name: "name", type: "text" },
+    { name: "name", type: "text", label: { fr: "Nom", en: "Name" } },
     {
       // 022-ux-improvement (US5, FR-024/025) — the member's own; an
       // Administrator may set anyone's. Stored apart from `media`.
@@ -129,7 +131,7 @@ export const Users: CollectionConfig = {
       access: { update: selfOrAdminField },
       admin: {
         description: {
-          fr: "Vide : la langue de l'installation (Settings → Default).",
+          fr: "Vide : la langue de l'installation (Réglages → Valeurs par défaut).",
           en: "Empty: the installation's language (Settings → Default).",
         },
         components: { afterInput: ["@/components/AdminLanguageRefresh.client#default"] },
@@ -138,24 +140,26 @@ export const Users: CollectionConfig = {
     {
       name: "isActive",
       type: "checkbox",
+      label: { fr: "Actif", en: "Is Active" },
       defaultValue: true,
       saveToJWT: true,
       access: { update: adminFieldOnly },
-      admin: { description: sameInBoth("Unchecked = access revoked immediately.") },
+      admin: { description: { fr: "Décoché = accès retiré immédiatement.", en: "Unchecked = access revoked immediately." } },
     },
     {
       name: "invitationStatus",
       type: "select",
+      label: { fr: "Statut de l'invitation", en: "Invitation Status" },
       defaultValue: "invited",
       access: { update: adminFieldOnly },
       options: [
-        { label: sameInBoth("Invited (password not set)"), value: "invited" },
-        { label: sameInBoth("Active"), value: "active" },
+        { label: { fr: "Invité (mot de passe non défini)", en: "Invited (password not set)" }, value: "invited" },
+        { label: { fr: "Actif", en: "Active" }, value: "active" },
       ],
       admin: {
         position: "sidebar",
         readOnly: true,
-        description: sameInBoth("Flips to Active on first sign-in."),
+        description: { fr: "Passe à « Actif » à la première connexion.", en: "Flips to Active on first sign-in." },
       },
     },
     {
@@ -174,11 +178,12 @@ export const Users: CollectionConfig = {
     {
       name: "isService",
       type: "checkbox",
+      label: { fr: "Compte de service", en: "Is Service" },
       defaultValue: false,
       saveToJWT: true,
       access: { update: adminFieldOnly, create: adminFieldOnly },
       admin: {
-        description: sameInBoth("Internal: the renderer's read-only API-key account. Do not use for people."),
+        description: { fr: "Interne : compte à clé d'API, en lecture seule, du site public. Ne pas utiliser pour une personne.", en: "Internal: the renderer's read-only API-key account. Do not use for people." },
         position: "sidebar",
       },
     },

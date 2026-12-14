@@ -25,9 +25,9 @@ import { sameInBoth } from "../i18n";
  */
 export const Experiments: CollectionConfig = {
   slug: "experiments",
-  labels: { singular: sameInBoth("A/B experiment"), plural: sameInBoth("A/B experiments") },
+  labels: { singular: { fr: "Test A/B", en: "A/B experiment" }, plural: { fr: "Tests A/B", en: "A/B experiments" } },
   admin: {
-    group: sameInBoth("Reports"),
+    group: { fr: "Rapports", en: "Reports" },
     useAsTitle: "name",
     listSearchableFields: ["name"],
     defaultColumns: ["name", "controlPage", "status", "startedAt", "analysis"],
@@ -62,37 +62,41 @@ export const Experiments: CollectionConfig = {
   },
   endpoints: [startTestEndpoint, promoteVariantEndpoint, concludeTestWithoutPromotingEndpoint, refreshAnalysisEndpoint],
   fields: [
-    { name: "name", type: "text", required: true },
+    { name: "name", type: "text", label: { fr: "Nom", en: "Name" }, required: true },
     {
       name: "controlPage",
       type: "relationship",
+      label: { fr: "Page de contrôle", en: "Control Page" },
       relationTo: "pages",
       required: true,
-      admin: { description: sameInBoth("The page under test.") },
+      admin: { description: { fr: "La page testée.", en: "The page under test." } },
     },
     {
       name: "growthbookExperimentKey",
       type: "text",
-      admin: { description: sameInBoth("Set automatically when the test starts."), readOnly: true },
+      label: { fr: "Clé du test dans GrowthBook", en: "Growthbook Experiment Key" },
+      admin: { description: { fr: "Rempli automatiquement au démarrage du test.", en: "Set automatically when the test starts." }, readOnly: true },
     },
     {
       name: "status",
       type: "select",
+      label: { fr: "Statut", en: "Status" },
       required: true,
       defaultValue: "draft",
       options: [
-        { label: sameInBoth("Draft"), value: "draft" },
-        { label: sameInBoth("Running"), value: "running" },
-        { label: sameInBoth("Concluded"), value: "concluded" },
+        { label: { fr: "Brouillon", en: "Draft" }, value: "draft" },
+        { label: { fr: "En cours", en: "Running" }, value: "running" },
+        { label: { fr: "Terminé", en: "Concluded" }, value: "concluded" },
       ],
     },
-    { name: "startedAt", type: "date", admin: { readOnly: true } },
-    { name: "endedAt", type: "date", admin: { readOnly: true } },
+    { name: "startedAt", type: "date", label: { fr: "Démarré le", en: "Started At" }, admin: { readOnly: true } },
+    { name: "endedAt", type: "date", label: { fr: "Terminé le", en: "Ended At" }, admin: { readOnly: true } },
     {
       name: "winner",
       type: "relationship",
+      label: { fr: "Gagnant", en: "Winner" },
       relationTo: "pages",
-      admin: { description: sameInBoth("Set only when the test concludes by promoting a variant."), readOnly: true },
+      admin: { description: { fr: "Rempli seulement quand le test se termine en promouvant une variante.", en: "Set only when the test concludes by promoting a variant." }, readOnly: true },
     },
     // 018-ab-significance (data-model.md) — GrowthBook's analysis, written
     // only by `refreshAnalysis` (hourly task, « Rafraîchir », conclusion).
@@ -100,9 +104,10 @@ export const Experiments: CollectionConfig = {
     {
       name: "growthbookId",
       type: "text",
-      admin: { readOnly: true, description: sameInBoth("GrowthBook's id for this test, set when it is declared.") },
+      label: { fr: "Identifiant GrowthBook", en: "Growthbook Id" },
+      admin: { readOnly: true, description: { fr: "Identifiant de ce test dans GrowthBook, rempli quand il est déclaré.", en: "GrowthBook's id for this test, set when it is declared." } },
     },
-    { name: "analysisStartedAt", type: "date", admin: { readOnly: true } },
+    { name: "analysisStartedAt", type: "date", label: { fr: "Analyse démarrée le", en: "Analysis Started At" }, admin: { readOnly: true } },
     {
       name: "analysis",
       type: "json",
@@ -110,7 +115,7 @@ export const Experiments: CollectionConfig = {
       // Never edited or shown raw: only its one-line verdict in the list (FR-015).
       admin: { readOnly: true, condition: () => false, components: { Cell: "@/components/ExperimentVerdictCell#default" } },
     },
-    { name: "analysisRefreshedAt", type: "date", admin: { readOnly: true } },
+    { name: "analysisRefreshedAt", type: "date", label: { fr: "Analyse mise à jour le", en: "Analysis Refreshed At" }, admin: { readOnly: true } },
     { name: "analysisError", type: "text", admin: { readOnly: true, hidden: true } },
     {
       name: "resultsPanel",

@@ -343,7 +343,7 @@ const GrapesEditor: JSONFieldClientComponent = (props) => {
 
   return (
     <div className="field-type json-field">
-      <label className="field-label">Contenu de la page (blocs)</label>
+      <label className="field-label">{t("editor.fieldLabel")}</label>
       <div
         ref={holderRef}
         style={{ border: "1px solid var(--theme-elevation-150)", borderRadius: 4 }}

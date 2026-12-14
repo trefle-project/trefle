@@ -22,6 +22,8 @@ et un texte à remplacer.
 
 ## Remplir les diapositives
 
+![Un carrousel dans l'éditeur, avec les boutons de sa barre d'outils pour aller à la diapositive précédente ou suivante et en ajouter une, et le compteur « Slide 1 / 3 »](images/carousel-editor.webp)
+
 L'éditeur montre **une diapositive à la fois**. Le bandeau gris au-dessus
 indique laquelle : « Diapositive 2 / 4 ».
 

@@ -48,6 +48,11 @@ state. Every feature below is released.
 | [020](020-edge-html-cache/) | Page HTML served from the edge cache | Edge |
 | [021](021-legal-pages/) | Legal pages per domain | GDPR |
 | [022](022-ux-improvement/) | Admin UX improvements | Admin |
+| [023](023-admin-i18n/) | Bilingual admin (French / English) | Admin |
+| [024](024-blog/) | Blog: dated articles per domain, WordPress import | Authoring, import |
+| [025](025-mcp-read-access/) | AI assistant access over MCP, read-only | AI assistant |
+| [026](026-mcp-draft-writes/) | AI assistant draft writes in a second-factor window | AI assistant |
+| [027](027-illustrated-docs/) | Illustrated README and step-by-step user guide | Documentation |
 
 ## Notes for readers
 

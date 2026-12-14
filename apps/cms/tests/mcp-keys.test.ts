@@ -67,7 +67,7 @@ describe("who manages keys", () => {
     expect(hidden({ user: null })).toBe(true);
     vi.stubEnv("MCP_ENABLED", "");
     expect(hidden({ user: { role: "admin", isActive: true } })).toBe(true);
-    expect(keys.admin?.group).toEqual({ fr: "Settings", en: "Settings" });
+    expect(keys.admin?.group).toEqual({ fr: "Réglages", en: "Settings" });
     expect(keys.admin?.defaultColumns).toEqual(["label", "user", "expiresAt", "lastUsedAt", "createdAt"]);
     expect(keys.defaultSort).toBe("expiresAt");
   });
@@ -107,7 +107,7 @@ describe("fields", () => {
     });
     expect(field(keys, "find").label).toEqual({ fr: "Lire", en: "Read" });
     const sections = (keys.fields as unknown as Node[]).filter((f) => f.type === "collapsible").map((f) => f.label);
-    expect(sections).toEqual([{ fr: "Domaines", en: "Domains" }, { fr: "Conf. emails", en: "Conf. emails" }, { fr: "Outils", en: "Tools" }]);
+    expect(sections).toEqual([{ fr: "Domaines", en: "Domains" }, { fr: "E-mails de conf.", en: "Conf. emails" }, { fr: "Outils", en: "Tools" }]);
     const description = keys.admin?.description as { fr: string; en: string };
     expect(description.en).toContain("it will not be shown again");
     expect(description.fr).toContain("elle ne sera plus affichée");

@@ -77,6 +77,39 @@ describe("publishGuard (T033, FR-002a/FR-003)", () => {
     ).rejects.toThrow(/exactly one email field/);
   });
 
+  // 021-legal-pages (R6) — empty privacy address = the domain's policy.
+  it("publishes a form with no privacy address or version (the domain's policy)", async () => {
+    const form = { ...validForm, privacyNoticeUrl: "", privacyNoticeVersion: "" };
+    await expect(
+      call({ status: "published", domain: "d1", path: "/", builder: { blockCount: { leadForm: 1 }, html: "x" }, form }),
+    ).resolves.toBeTruthy();
+  });
+
+  it("saves an already-published page whose privacy fields the 021 migration emptied", async () => {
+    const originalDoc = {
+      status: "published",
+      domain: "d1",
+      path: "/",
+      builder: { blockCount: { leadForm: 1 }, html: "x" },
+      form: { ...validForm, privacyNoticeUrl: undefined, privacyNoticeVersion: undefined },
+    };
+    await expect(call({ title: "edited" }, originalDoc)).resolves.toBeTruthy();
+  });
+
+  it("requires a version with a form's own privacy address", async () => {
+    const form = { ...validForm, privacyNoticeUrl: "https://example.com/privacy", privacyNoticeVersion: " " };
+    await expect(
+      call({ status: "published", domain: "d1", path: "/", builder: { blockCount: { leadForm: 1 }, html: "x" }, form }),
+    ).rejects.toThrow(/privacyNoticeVersion/);
+  });
+
+  it("still requires a success message and a consent text", async () => {
+    const form = { ...validForm, successMessage: "", consentPurposeText: "" };
+    await expect(
+      call({ status: "published", domain: "d1", path: "/", builder: { blockCount: { leadForm: 1 }, html: "x" }, form }),
+    ).rejects.toThrow(/successMessage.*consentPurposeText/);
+  });
+
   // 003-post-launch-improvements, FR-013 — confirmationPage is never a publish
   // requirement; a page with none set must publish exactly like before.
   it("publishes a page with no confirmationPage set", async () => {

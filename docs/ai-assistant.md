@@ -18,6 +18,8 @@ key: it sees nothing that member would not see in the admin.
 
 ## Before you start
 
+![An AI access key's screen: the hidden key, the member, the label, and one Read box per content type](images/ai-key-edit.webp)
+
 1. **An access key.** An administrator creates it for you in **Settings → AI
    access keys** (expires after 30 days by default, 90 at most) and hands it
    over through the password manager. It is shown only once.

@@ -8,7 +8,6 @@ import { reapplyBranding, variantSameSizeAsPattern } from "../hooks/settings-bra
 import { adminLanguageEndpoint } from "../endpoints/adminLanguage";
 import { ADMIN_LANGUAGE_OPTIONS } from "../lib/admin-locale";
 import { DEFAULT_ZONE, isValidZone } from "../lib/admin-time";
-import { sameInBoth } from "../i18n";
 
 /**
  * Workspace settings (T013) — one shared workspace, so a Payload global.
@@ -23,9 +22,9 @@ import { sameInBoth } from "../i18n";
 export const Settings: GlobalConfig = {
   slug: "settings",
   // 022-ux-improvement (US2) — menu: Settings → Default.
-  label: sameInBoth("Default"),
+  label: { fr: "Valeurs par défaut", en: "Default" },
   admin: {
-    group: sameInBoth("Settings"),
+    group: { fr: "Réglages", en: "Settings" },
     // T083 (US5): Editors may read settings (contracts §D) but never manage
     // them — hide the nav entry so it is not openable in the admin UI.
     hidden: ({ user }) => (user as { role?: string } | null)?.role !== "admin",
@@ -285,7 +284,7 @@ export const Settings: GlobalConfig = {
           ],
         },
         {
-          label: sameInBoth("Consents default"),
+          label: { fr: "Consentements par défaut", en: "Consents default" },
           fields: [
             {
               name: "defaultConsentPurposeText",

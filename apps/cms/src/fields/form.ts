@@ -22,30 +22,34 @@ const fromSettings =
 export const formField: Field = {
   name: "form",
   type: "group",
+  label: { fr: "Formulaire", en: "Form" },
   fields: [
     {
       name: "fields",
       type: "array",
-      labels: { singular: sameInBoth("Field"), plural: sameInBoth("Fields") },
-      admin: { description: sameInBoth("Include exactly one field of type Email.") },
+      label: { fr: "Champs", en: "Fields" },
+      labels: { singular: sameInBoth("Field"), plural: { fr: "Champs", en: "Fields" } },
+      admin: { description: { fr: "Incluez exactement un champ de type E-mail.", en: "Include exactly one field of type Email." } },
       fields: [
-        { name: "name", type: "text", required: true, admin: { description: sameInBoth("Machine name, e.g. firstName.") } },
-        { name: "label", type: "text", required: true },
+        { name: "name", type: "text", label: { fr: "Nom", en: "Name" }, required: true, admin: { description: { fr: "Nom technique, ex. firstName.", en: "Machine name, e.g. firstName." } } },
+        { name: "label", type: "text", label: { fr: "Libellé", en: "Label" }, required: true },
         {
           name: "type",
           type: "select",
+          label: { fr: "Type", en: "Type" },
           required: true,
           defaultValue: "text",
           options: ["email", "text", "textarea", "select", "checkbox", "tel", "radio", "number", "date"],
         },
-        { name: "required", type: "checkbox", defaultValue: false },
+        { name: "required", type: "checkbox", label: { fr: "Obligatoire", en: "Required" }, defaultValue: false },
         {
           name: "options",
           type: "array",
+          label: { fr: "Options", en: "Options" },
           admin: { condition: (_, sibling) => sibling?.type === "select" || sibling?.type === "radio" },
           fields: [
-            { name: "label", type: "text", required: true },
-            { name: "value", type: "text", required: true },
+            { name: "label", type: "text", label: { fr: "Libellé", en: "Label" }, required: true },
+            { name: "value", type: "text", label: { fr: "Valeur", en: "Value" }, required: true },
           ],
         },
       ],
@@ -56,22 +60,25 @@ export const formField: Field = {
     {
       name: "submitLabel",
       type: "text",
+      label: { fr: "Texte du bouton", en: "Submit Label" },
       admin: { description: { fr: "Laisser vide : « Envoyer », ou “Send” sur une page qui n'est pas en français.", en: "Leave empty: “Send”, or « Envoyer » on a French page." } },
     },
-    { name: "successMessage", type: "textarea" },
+    { name: "successMessage", type: "textarea", label: { fr: "Message de succès", en: "Success Message" } },
     {
       name: "consentPurposeText",
       type: "textarea",
+      label: { fr: "Finalité du consentement", en: "Consent Purpose Text" },
       defaultValue: fromSettings("defaultConsentPurposeText"),
-      admin: { description: sameInBoth("Shown next to the consent checkbox. Defaults from Settings.") },
+      admin: { description: { fr: "Affiché à côté de la case de consentement. Par défaut : celui des Réglages.", en: "Shown next to the consent checkbox. Defaults from Settings." } },
     },
     // 021-legal-pages (research R6) — empty = the domain's privacy policy
     // (/privacy); set only to point this form elsewhere on purpose.
     {
       name: "privacyNoticeUrl",
       type: "text",
+      label: { fr: "URL de la politique de confidentialité", en: "Privacy Notice URL" },
       admin: { description: { fr: "Laisser vide : le lien mène à la politique de confidentialité du domaine.", en: "Leave empty: the link leads to the domain's privacy policy." } },
     },
-    { name: "privacyNoticeVersion", type: "text", admin: { description: { fr: "Seulement avec une adresse propre ci-dessus.", en: "Only with an own address above." } } },
+    { name: "privacyNoticeVersion", type: "text", label: { fr: "Version de la politique de confidentialité", en: "Privacy Notice Version" }, admin: { description: { fr: "Seulement avec une adresse propre ci-dessus.", en: "Only with an own address above." } } },
   ],
 };

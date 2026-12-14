@@ -44,9 +44,9 @@ const uniqueFace: CollectionBeforeValidateHook = async ({ data, req, originalDoc
  */
 export const Fonts: CollectionConfig = {
   slug: "fonts",
-  labels: { singular: sameInBoth("Font"), plural: sameInBoth("Fonts") },
+  labels: { singular: { fr: "Police", en: "Font" }, plural: { fr: "Polices", en: "Fonts" } },
   admin: {
-    group: sameInBoth("Contents"),
+    group: { fr: "Contenus", en: "Contents" },
     useAsTitle: "filename",
     listSearchableFields: ["family", "filename"],
     defaultColumns: ["family", "weight", "style", "subset", "filename", "domains"],
@@ -62,10 +62,11 @@ export const Fonts: CollectionConfig = {
   // 017-edge-protection — never-reused object keys, as for media.
   hooks: { beforeOperation: [mediaUniqueKey], beforeValidate: [uniqueFace] },
   fields: [
-    { name: "family", type: "text", required: true, index: true, admin: { readOnly: true } },
+    { name: "family", type: "text", label: { fr: "Famille", en: "Family" }, required: true, index: true, admin: { readOnly: true } },
     {
       name: "weight",
       type: "number",
+      label: { fr: "Graisse", en: "Weight" },
       required: true,
       min: 100,
       max: 900,
@@ -74,6 +75,7 @@ export const Fonts: CollectionConfig = {
     {
       name: "style",
       type: "select",
+      label: { fr: "Style", en: "Style" },
       required: true,
       defaultValue: "normal",
       options: [
@@ -85,6 +87,7 @@ export const Fonts: CollectionConfig = {
     {
       name: "subset",
       type: "select",
+      label: { fr: "Sous-ensemble", en: "Subset" },
       required: true,
       options: [
         { label: sameInBoth("Latin"), value: "latin" },
@@ -92,16 +95,17 @@ export const Fonts: CollectionConfig = {
       ],
       admin: { readOnly: true },
     },
-    { name: "unicodeRange", type: "text", admin: { readOnly: true } },
+    { name: "unicodeRange", type: "text", label: { fr: "Plage Unicode", en: "Unicode Range" }, admin: { readOnly: true } },
     {
       name: "source",
       type: "select",
+      label: { fr: "Source", en: "Source" },
       required: true,
       defaultValue: "google",
       options: [{ label: sameInBoth("Google Fonts"), value: "google" }],
       admin: { readOnly: true },
     },
-    { name: "sha256", type: "text", index: true, admin: { readOnly: true } },
+    { name: "sha256", type: "text", label: { fr: "SHA-256", en: "SHA-256" }, index: true, admin: { readOnly: true } },
     // Which domains use this file (list column): it may be shared, or used by none.
     {
       name: "domains",

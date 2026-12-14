@@ -28,20 +28,17 @@ async function adminPage(browser: Browser, token: string) {
   return context.newPage();
 }
 
+// The e2e member reads French; since the French admin is French throughout
+// (admin-fr-labels, which reverses 023's FR-014), every group and entry is
+// translated. The MCP entries are listed while MCP_ENABLED=1 (dev overlay default).
 const MENU: [string, string[]][] = [
-  ["Reports", ["Pages Stats", "A/B experiments"]],
-  // 026-mcp-draft-writes: the assistant's changes waiting for review, listed
-  // while MCP_ENABLED=1; a new label, so translated like the Blog's.
-  ["Contents", ["Domains", "Pages", "Media", "Conf. emails", "Legal Pages", "Fonts", "Modifications de l'assistant"]],
-  // 024-blog: its own group, between Contents and Imports; new labels, so
-  // translated (FR-014 keeps only the pre-023 English ones): the e2e member reads French.
+  ["Rapports", ["Statistiques des pages", "Tests A/B"]],
+  ["Contenus", ["Domaines", "Pages", "Médias", "E-mails de conf.", "Pages légales", "Polices", "Modifications de l'assistant"]],
+  // 024-blog: its own group, between Contents and Imports.
   ["Blog", ["Articles", "Catégories", "Redirections", "Imports WordPress"]],
-  ["Imports", ["Pages Import", "Penpot Import"]],
-  ["Leads", ["Leads", "Consent records", "Data-subject requests"]],
-  // 025-mcp-read-access: the AI access keys, listed while MCP_ENABLED=1 (the
-  // dev overlay's default); a new label, so translated like the Blog's.
-  // 026-mcp-draft-writes: the write windows ("Accès assistant"), same rule.
-  ["Settings", ["Users", "Activity log", "Languages", "Accès assistant", "Clés d'accès IA", "Default"]],
+  ["Imports", ["Import de pages", "Import Penpot"]],
+  ["Leads", ["Leads", "Preuves de consentement", "Demandes RGPD"]],
+  ["Réglages", ["Membres", "Journal d'activité", "Langues", "Accès assistant", "Clés d'accès IA", "Valeurs par défaut"]],
 ];
 
 test("menu groups, order and names; old addresses still open", async ({ browser }) => {
@@ -57,9 +54,9 @@ test("menu groups, order and names; old addresses still open", async ({ browser 
   }
   // Renamed entries keep their address; the page title follows the new name.
   await page.goto(`${ADMIN_URL}/collections/opt-in-emails`);
-  await expect(page.getByRole("heading", { name: "Conf. emails" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "E-mails de conf." })).toBeVisible();
   await page.goto(`${ADMIN_URL}/collections/legal-versions`);
-  await expect(page.getByRole("heading", { name: "Legal Pages" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pages légales" })).toBeVisible();
   // Group headings are larger than the entries under them.
   const size = async (sel: string) => Number.parseFloat(await page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontSize));
   expect(await size(".nav-group__toggle")).toBeGreaterThan(await size(".nav__link"));
@@ -108,7 +105,7 @@ test("Settings → Default: four tabs, saving from one tab keeps the others", as
   const page = await adminPage(browser, token);
   try {
     await page.goto(`${ADMIN_URL}/globals/settings`);
-    for (const tab of ["Général", "Entités légales", "Textes légaux", "Consents default"]) await expect(page.getByRole("button", { name: tab, exact: true })).toBeVisible();
+    for (const tab of ["Général", "Entités légales", "Textes légaux", "Consentements par défaut"]) await expect(page.getByRole("button", { name: tab, exact: true })).toBeVisible();
     await page.waitForLoadState("networkidle");
     // Payload reopens the tab a member last used: start from « Général ».
     await page.getByRole("button", { name: "Général", exact: true }).click();
@@ -135,7 +132,7 @@ test("a list's search looks in several fields (Users: name too)", async ({ brows
     await page.goto(`${ADMIN_URL}/collections/users`);
     const search = page.locator(".search-filter input, input[type='search']").first();
     await expect(search).toHaveAttribute("placeholder", /e-?mail/i);
-    await expect(search).toHaveAttribute("placeholder", /name/i);
+    await expect(search).toHaveAttribute("placeholder", /nom/i);
     await search.fill("orgabis");
     await expect(page.locator("tbody tr").filter({ hasText: me.user.email })).toHaveCount(1);
     // The first column (avatar) opens the member's record.

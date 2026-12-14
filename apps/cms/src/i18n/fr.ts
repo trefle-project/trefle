@@ -471,7 +471,7 @@ export const fr = {
     eraseRefused: "Effacement refusé ({{code}}).",
     requesterEmail: "email du demandeur",
     exportAccess: "Export accès / portabilité",
-    erase: "Effacer (Administrator)",
+    erase: "Effacer (administrateur)",
     exportLabel: "Export :",
     exportConsented: "Leads consentis (CSV)",
     exportAll: "Tous les leads (CSV)",
@@ -504,6 +504,7 @@ export const fr = {
     totpHint: "Enregistrez aussi la clé affichée sous le QR code dans le gestionnaire de mots de passe de l'équipe : c'est votre secours si vous perdez votre téléphone. Si vous l'utilisez un jour, refaites ensuite votre double authentification : l'ancienne clé ne fonctionnera plus. Le nom affiché dans l'application est celui de l'opérateur au moment de l'inscription : une inscription plus ancienne garde l'ancien nom.",
   },
   editor: {
+    fieldLabel: "Contenu de la page (blocs)",
     blockHero: "Hero",
     blockText: "Texte",
     blockImage: "Image",

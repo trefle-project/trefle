@@ -26,8 +26,8 @@ const CAPABILITY_NAMES: Record<string, Text> = {
   redirects: { fr: "Redirections", en: "Redirects" },
   languages: { fr: "Langues", en: "Languages" },
   categories: { fr: "Catégories", en: "Categories" },
-  fonts: sameInBoth("Fonts"),
-  optInEmails: sameInBoth("Conf. emails"),
+  fonts: { fr: "Polices", en: "Fonts" },
+  optInEmails: { fr: "E-mails de conf.", en: "Conf. emails" },
   media: { fr: "Médias", en: "Media" },
 };
 
@@ -245,7 +245,7 @@ export function mcpKeysCollection(collection: CollectionConfig): CollectionConfi
     },
     admin: {
       ...collection.admin,
-      group: sameInBoth("Settings"),
+      group: { fr: "Réglages", en: "Settings" },
       useAsTitle: "label",
       defaultColumns: ["label", "user", "expiresAt", "lastUsedAt", "createdAt"],
       description: {

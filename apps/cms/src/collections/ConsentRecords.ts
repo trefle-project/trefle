@@ -13,7 +13,7 @@ import { sameInBoth } from "../i18n";
  */
 export const ConsentRecords: CollectionConfig = {
   slug: "consent-records",
-  labels: { singular: sameInBoth("Consent record"), plural: sameInBoth("Consent records") },
+  labels: { singular: { fr: "Preuve de consentement", en: "Consent record" }, plural: { fr: "Preuves de consentement", en: "Consent records" } },
   admin: {
     group: sameInBoth("Leads"),
     useAsTitle: "capturedAt",
@@ -56,18 +56,18 @@ export const ConsentRecords: CollectionConfig = {
     ],
   },
   fields: [
-    { name: "lead", type: "relationship", relationTo: "leads", required: true },
-    { name: "email", type: "email" },
-    { name: "consentText", type: "textarea", required: true },
-    { name: "purposeText", type: "textarea", required: true },
-    { name: "privacyNoticeUrl", type: "text", required: true },
-    { name: "privacyNoticeVersion", type: "text", required: true },
+    { name: "lead", type: "relationship", label: { fr: "Lead", en: "Lead" }, relationTo: "leads", required: true },
+    { name: "email", type: "email", label: { fr: "E-mail", en: "Email" } },
+    { name: "consentText", type: "textarea", label: { fr: "Texte du consentement", en: "Consent Text" }, required: true },
+    { name: "purposeText", type: "textarea", label: { fr: "Finalité", en: "Purpose Text" }, required: true },
+    { name: "privacyNoticeUrl", type: "text", label: { fr: "URL de la politique de confidentialité", en: "Privacy Notice URL" }, required: true },
+    { name: "privacyNoticeVersion", type: "text", label: { fr: "Version de la politique de confidentialité", en: "Privacy Notice Version" }, required: true },
     // 021-legal-pages (FR-011) — the archived text of that version.
     { name: "acceptedPolicy", type: "ui", admin: { components: { Field: "@/components/ConsentPolicyLink#default" } } },
-    { name: "capturedAt", type: "date", required: true },
-    { name: "ipAddress", type: "text" },
-    { name: "userAgent", type: "text" },
-    { name: "withdrawnAt", type: "date" },
-    { name: "pageSnapshotRef", type: "text", admin: { description: sameInBoth("page id + content hash at capture time") } },
+    { name: "capturedAt", type: "date", label: { fr: "Recueilli le", en: "Captured At" }, required: true },
+    { name: "ipAddress", type: "text", label: { fr: "Adresse IP", en: "IP Address" } },
+    { name: "userAgent", type: "text", label: { fr: "Navigateur (user agent)", en: "User Agent" } },
+    { name: "withdrawnAt", type: "date", label: { fr: "Retiré le", en: "Withdrawn At" } },
+    { name: "pageSnapshotRef", type: "text", label: { fr: "Référence de la page", en: "Page Snapshot Ref" }, admin: { description: { fr: "identifiant de la page + empreinte du contenu au moment du recueil", en: "page id + content hash at capture time" } } },
   ],
 };

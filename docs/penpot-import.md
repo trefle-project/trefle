@@ -110,6 +110,8 @@ most** (lighten the images if needed).
 
 ## Importing into Trefle
 
+![The first step of the Penpot import: choose the site's domain, then Continue](images/penpot-import.webp)
+
 Click **« Importer un site Penpot »** (page list, or the domain's page). The
 wizard has four steps.
 
