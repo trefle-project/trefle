@@ -40,6 +40,11 @@ To learn how to use the admin, start with the
 
 ## Architecture
 
+![Trefle architecture: visitors, members and AI assistants reach Caddy on your server, directly or through the optional Cloudflare layer; Caddy routes to web, cms, imgproxy, GrowthBook and Garage](images/architecture.webp)
+
+Dashed parts are optional. Editable source:
+[`architecture.drawio`](images/architecture.drawio) (open it with [draw.io](https://app.diagrams.net)).
+
 | Component | Stack | Role |
 |---|---|---|
 | `cms` (`apps/cms`) | Payload 3 on Next.js, GrapesJS | Admin, content and lead storage, GDPR endpoints, background jobs (imports, retention, A/B analysis) |

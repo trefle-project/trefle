@@ -811,11 +811,11 @@ shows their verdicts.
 in the `browser` container, converts it into editor blocks with the Claude
 API and stores its images in the Media library.
 
-**Services.** `browser` (`mcr.microsoft.com/playwright:v1.65.2-noble`,
+**Services.** `browser` (`mcr.microsoft.com/playwright:v1.66.0-noble`,
 `playwright run-server` on port 3100) comes up with the normal `$COMPOSE up
 -d`. It publishes no port, sits on its own `browser` network shared with
 `cms` only, and is capped at `mem_limit: 1g`. Its first start downloads
-Playwright 1.65.2 from npm (a few seconds). Memory: the browser can use at
+Playwright 1.66.0 from npm (a few seconds). Memory: the browser can use at
 most 1 GB of the KVM 2's 8 GB, and each import renders one page at a time;
 after enabling imports, check `docker stats --no-stream` during an import
 to confirm the host keeps headroom.

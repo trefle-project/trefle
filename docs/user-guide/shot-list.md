@@ -414,3 +414,12 @@ and saved while capturing. Nothing else in production is changed.
 - Mask: crowd photo of the « Cauchemar Chti » article
 - Blur: 629,455,222,220
 - Taken: 2026-12-14
+
+### architecture.webp
+- Used in: README (EN), docs/features.md
+- Kind: still
+- Screen: none; a diagram exported from `docs/images/architecture.drawio` (draw.io), as lossless WebP
+- Shows: Trefle's services, the optional Cloudflare layer and the outside services
+- Mask: none
+- Blur: —
+- Taken: 2026-12-27
