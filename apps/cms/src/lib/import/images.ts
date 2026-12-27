@@ -170,7 +170,7 @@ export async function downloadMedia(url: string, accept: "image/" | "audio/", si
   try {
     return await download(url, signal, (u, s) => guardedFetch(u, { signal: s, headers: { "user-agent": IMPORT_IMAGES_UA } }), DOWNLOAD_TIMEOUT_MS, {}, accept);
   } catch (e) {
-    if (e instanceof Failure) throw new Error(e.reason);
+    if (e instanceof Failure) throw new Error(e.reason, { cause: e });
     throw e;
   }
 }
