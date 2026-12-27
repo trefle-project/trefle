@@ -349,7 +349,7 @@ export async function renderSavedFile(browser: Browser, file: SavedFile, signal?
 /** Load `url` and return its extract and tiles. The caller has already validated the URL. */
 export async function renderSource(browser: Browser, url: string, signal?: AbortSignal): Promise<RenderResult> {
   let blockedNavigation = false;
-  let redirectTo: string | null = null;
+  let redirectTo: string | null;
   const context = await guardedContext(browser, {
     onBlockedNavigation: () => {
       blockedNavigation = true;
