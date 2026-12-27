@@ -833,11 +833,11 @@ l'environnement du cms, « Rafraîchir » affiche leurs verdicts.
 page publique dans le conteneur `browser`, la convertit en blocs de l'éditeur
 avec l'API Claude et range ses images dans la médiathèque.
 
-**Services.** `browser` (`mcr.microsoft.com/playwright:v1.65.2-noble`,
+**Services.** `browser` (`mcr.microsoft.com/playwright:v1.66.0-noble`,
 `playwright run-server` sur le port 3100) démarre avec le `$COMPOSE up -d`
 habituel. Il ne publie aucun port, est sur son propre réseau `browser`
 partagé uniquement avec `cms`, et plafonné à `mem_limit: 1g`. Au premier
-démarrage il télécharge Playwright 1.65.2 depuis npm (quelques secondes).
+démarrage il télécharge Playwright 1.66.0 depuis npm (quelques secondes).
 Mémoire : le navigateur utilise au plus 1 Go des 8 Go du KVM 2, et chaque
 import affiche une page à la fois ; après activation, vérifier avec
 `docker stats --no-stream` pendant un import que l'hôte garde de la marge.
